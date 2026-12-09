@@ -2002,6 +2002,31 @@
       </div>
     </section>
 
+    <!-- ================= VIEW 15: MR PERFORMANCE (LOAD GROUP WISE) ================= -->
+    <section class="report-table-card" id="view-mr-performance" style="display:none; padding:12px;">
+      <div class="table-toolbar-top" style="padding:0 0 10px 0; margin-bottom:10px; gap:8px;">
+        <span style="font-size:13px; font-weight:800; color:var(--text-primary);">
+          <i class="fa-solid fa-user-check me-1" style="color:#059669;"></i> MR Performance (Consumer-Level MRI • 5-9.99 kW &amp; 10 kW And Above)
+        </span>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <button type="button" onclick="downloadMrPerformanceExcel()" class="btn-light-outline" style="height:29px; font-size:11px; color:#059669;">
+            <i class="fa-solid fa-file-excel"></i> Excel
+          </button>
+          <button type="button" onclick="downloadMrPerformancePDF()" class="btn-orange-search" style="height:29px; font-size:11px;">
+            <i class="fa-solid fa-file-pdf"></i> PDF
+          </button>
+          <span id="mr-perf-summary-badge" style="font-size:11px; font-weight:800; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; padding:3px 10px; border-radius:12px;">Total MRs: 0</span>
+        </div>
+      </div>
+
+      <div class="table-scroll-container" style="max-height:calc(100vh - 290px);">
+        <table id="mr-performance-table" class="data-grid">
+          <thead id="mr-performance-thead"></thead>
+          <tbody id="mr-performance-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
   </main>
 <!-- ================= 1. LOGIN SECURITY OVERLAY (ROLE-BASED: ADMIN / OPERATOR) ================= -->
   <div id="loginOverlay" style="position:fixed; inset:0; min-height:100dvh; padding:16px; overflow-y:auto; background:rgba(15,23,42,0.92); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:999999; font-family:var(--font-sans);">
@@ -2038,7 +2063,7 @@
           <i class="fa-solid fa-user-shield text-warning"></i> Admin
         </button>
         <button type="button" id="role-tab-operator" onclick="selectLoginRole('OPERATOR')" style="border:none; background:transparent; color:#475569; padding:8px 10px; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
-          <i class="fa-solid fa-user-gear"></i> Operator
+          <i class="fa-solid fa-user"></i> User
         </button>
       </div>
 
@@ -2957,6 +2982,7 @@
     // 4. REPORTS REGISTRY & VIEW SWITCHER (ALL ANALYTICS REPORTS INTEGRATED)
     // =========================================================================
     var mergedAnalyticsReports = [
+      { id: "an_mr_performance", name: "MR Performance (5-9.99 kW & 10 kW Above)", mode: "mr_performance", icon: "fa-user-check", color: "#059669", bg: "#ecfdf5" },
       { id: "an_bill_distribution", name: "Bill Distribution Report (Delivered & Undelivered)", mode: "bill_distribution", icon: "fa-truck-fast", color: "#0f766e", bg: "#f0fdfa" },
       { id: "an_visit_report", name: "Visit Report (Date Range • Main & Pole)", mode: "visit_report", icon: "fa-calendar-check", color: "#0284c7", bg: "#f0f9ff" },
       { id: "an_billing_summary", name: "Billing Summary (5 kW & Above Progressive)", mode: "billing_summary_ui", icon: "fa-file-shield", color: "#0d9488", bg: "#f0fdfa" },
@@ -3127,7 +3153,7 @@
         "pivot-page-zone", "view-mr-pendency", "view-pendency-mtr-list",
         "view-all-type-pendency", "view-3m-comparison", "view-rejection-analytics",
         "view-unbilled-list", "view-billing-summary-ui", "external-app-view-zone",
-        "view-visit-report", "view-bill-distribution"
+        "view-visit-report", "view-bill-distribution", "view-mr-performance"
       ].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.style.display = "none";
@@ -3251,7 +3277,20 @@
       }
     }
 
+    function isCurrentSessionAdmin() {
+      try {
+        return (localStorage.getItem("NEW_PORTAL_ROLE") || "ADMIN") !== "OPERATOR";
+      } catch (e) {
+        return true;
+      }
+    }
+
     function openMasterDataSidebar(btnElem) {
+      if (!isCurrentSessionAdmin()) {
+        showToastMsg("Master Data Base केवल Admin के लिए उपलब्ध है।");
+        switchWorkspaceView("dashboard", document.getElementById("nav-dashboard"));
+        return;
+      }
       var dd = document.getElementById("dynamic-report-type-select");
       if (dd) dd.value = "rpt_all_consumers";
       selectStandardReport({ id: "rpt_all_consumers", name: "Master Data Base (All Consumers)", conditions: "", columns: "ALL" }, btnElem);
@@ -3295,6 +3334,12 @@
         return;
       }
       if (selectedId === "rpt_all_consumers") {
+        if (!isCurrentSessionAdmin()) {
+          showToastMsg("Master Data Base केवल Admin के लिए उपलब्ध है।");
+          if (dd) dd.value = "dashboard";
+          switchWorkspaceView("dashboard", document.getElementById("nav-dashboard"));
+          return;
+        }
         openMasterDataSidebar(document.getElementById("nav-master"));
         return;
       }
@@ -3335,7 +3380,11 @@
       setReportTitleWithBadge(anMeta.name, anMeta);
       updateDynamicExtraButtons(anMeta.mode);
 
-      if (anMeta.mode === "bill_distribution") {
+      if (anMeta.mode === "mr_performance") {
+        document.getElementById("view-mr-performance").style.display = "flex";
+        renderMrPerformanceTab();
+        return;
+      } else if (anMeta.mode === "bill_distribution") {
         document.getElementById("view-bill-distribution").style.display = "flex";
         renderBillDistributionReportTab();
         return;
@@ -3371,6 +3420,7 @@
     function handleUniversalExcelExport() {
       if (!activeReportMeta && !activeAnalyticsMode) return exportVisibleTableToExcel("dashboard-summary-table", "Unified 360 Division Summary", "Dashboard_Summary", "1D4ED8");
       if (activeAnalyticsMode === "billing_summary_ui") return executeBulletinListExcelDownload();
+      if (activeAnalyticsMode === "mr_performance") return downloadMrPerformanceExcel();
       if (activeAnalyticsMode === "bill_distribution") return downloadBillDistributionExcel();
       if (activeAnalyticsMode === "visit_report") return downloadVisitReportExcel();
       if (activeAnalyticsMode === "pendency_mtr_list") return downloadPendencyMtrOnlyExcel();
@@ -3383,6 +3433,7 @@
     }
 
     function handleUniversalPdfExport() {
+      if (activeAnalyticsMode === "mr_performance") return downloadMrPerformancePDF();
       if (activeAnalyticsMode === "bill_distribution") return downloadBillDistributionPDF();
       if (activeAnalyticsMode === "visit_report") return downloadVisitReportPDF();
       if (activeAnalyticsMode === "mr_pendency") return downloadMrPendencySummaryPDF();
@@ -3527,11 +3578,11 @@
       var bar = document.getElementById("top-sync-bar");
       var txt = document.getElementById("sync-text");
       var pbar = document.getElementById("sync-slim-progress");
-      appendSyncLog("Starting data sync from Google Sheets (" + (isSilent ? "Silent" : "Manual") + ")...", "INFO");
+      appendSyncLog("New Data Fetch From Server (" + (isSilent ? "Silent" : "Manual") + ")...", "INFO");
 
       if (showProgressBar && !isSilent && bar) {
         bar.style.display = "flex";
-        if (txt) txt.innerText = "Syncing latest records from DVVNL Google Sheet...";
+        if (txt) txt.innerText = "New Data Fetch From Server...";
         if (pbar) pbar.style.width = "30%";
       }
 
@@ -4055,6 +4106,8 @@
     function refreshActiveView() {
       if (!activeReportMeta && !activeAnalyticsMode) {
         renderUnified360Dashboard();
+      } else if (activeAnalyticsMode === "mr_performance") {
+        renderMrPerformanceTab();
       } else if (activeAnalyticsMode === "bill_distribution") {
         renderBillDistributionReportTab();
       } else if (activeAnalyticsMode === "visit_report") {
@@ -8599,12 +8652,12 @@
       }
       if (hint) hint.style.display = "none";
       if (inp) {
-        inp.placeholder = (selectedLoginRoleType === "ADMIN") ? "Enter Admin Password" : "Enter Operator Password";
+        inp.placeholder = (selectedLoginRoleType === "ADMIN") ? "Enter Admin Password" : "Enter User Password";
         inp.value = "";
         inp.focus();
       }
       if (btnLbl) {
-        btnLbl.innerText = (selectedLoginRoleType === "ADMIN") ? "Unlock as Admin" : "Unlock as Operator";
+        btnLbl.innerText = (selectedLoginRoleType === "ADMIN") ? "Unlock as Admin" : "Unlock as User";
       }
     }
 
@@ -8613,16 +8666,17 @@
       var av = document.getElementById("topbar-role-avatar");
       var tt = document.getElementById("topbar-role-title");
       if (av) {
-        av.innerText = isOp ? "O" : "A";
+        av.innerText = isOp ? "U" : "A";
         av.style.background = isOp ? "#1d4ed8" : "#ea580c";
       }
       if (tt) {
-        tt.innerText = isOp ? "Operator" : "Admin";
+        tt.innerText = isOp ? "User" : "Admin";
       }
       renderSavedExternalAppsSidebar();
 
-      // Hide Admin-only destructive/master-edit tools when logged in as Operator
+      // Hide Admin-only destructive/master-edit tools & Master Data Base when logged in as User (OPERATOR)
       var adminOnlyOnclicks = [
+        "openMasterDataSidebar",
         "openSmartMeterSyncModal",
         "openCustomBulkModal",
         "openNewConsumerModal",
@@ -8636,6 +8690,18 @@
           btn.style.display = isOp ? "none" : "flex";
         }
       });
+
+      var rptDd = document.getElementById("dynamic-report-type-select");
+      if (rptDd) {
+        var masterOpt = rptDd.querySelector('option[value="rpt_all_consumers"]');
+        if (masterOpt) {
+          masterOpt.style.display = isOp ? "none" : "";
+          masterOpt.disabled = !!isOp;
+          if (isOp && rptDd.value === "rpt_all_consumers") {
+            rptDd.value = "dashboard";
+          }
+        }
+      }
     }
 
     async function sha256Hex(str) {
@@ -8652,10 +8718,10 @@
       try {
         var h = await sha256Hex(pass);
         if (selectedLoginRoleType === "ADMIN" && (h === "92e9549c00eb01958f1a8a3a7241a508532a6e3e376f2d8d22cf27b105a339f4" || pass === "414150")) valid = true;
-        else if (selectedLoginRoleType === "OPERATOR" && (h === "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5" || pass === "12345")) valid = true;
+        else if (selectedLoginRoleType === "OPERATOR" && pass === "123345") valid = true;
       } catch (e) {
         if (selectedLoginRoleType === "ADMIN" && pass === "414150") valid = true;
-        else if (selectedLoginRoleType === "OPERATOR" && pass === "12345") valid = true;
+        else if (selectedLoginRoleType === "OPERATOR" && pass === "123345") valid = true;
       }
 
       if (valid) {
@@ -8665,8 +8731,10 @@
         } catch (e) {}
         applyUserRolePermissions(selectedLoginRoleType);
         if (ov) ov.style.display = "none";
+        resetPortalSessionDataForFreshLogin();
+        loadCoreDatabasePacket(true, false);
       } else {
-        if (err) err.innerText = "Invalid " + (selectedLoginRoleType === "ADMIN" ? "Admin" : "Operator") + " Password!";
+        if (err) err.innerText = "Invalid " + (selectedLoginRoleType === "ADMIN" ? "Admin" : "User") + " Password!";
         document.getElementById("loginPass").value = "";
         document.getElementById("loginPass").focus();
       }
@@ -8698,7 +8766,45 @@
       } catch (e) {}
     })();
 
+    function resetPortalSessionDataForFreshLogin() {
+      cachedDatabase = [];
+      cachedReportsConfig = [];
+      window.cachedRdgMap = {};
+      clientRenderedRows = [];
+      window.cachedBillDistributionRows = [];
+      window.cachedVisitReportRows = [];
+      cachedUnbilledRows = [];
+      cachedMriRejectionRows = [];
+      activeRejectionFullBase = [];
+      activeReportMeta = null;
+      activeAnalyticsMode = null;
+
+      selectedZones = [];
+      selectedCircles = [];
+      selectedDivisions = [];
+      selectedSubDivisions = [];
+      selectedConsumerTypes = [];
+      selectedReaders = [];
+      selectedTypes = [];
+      selectedGroups = [];
+      selectedExMain = [];
+      selectedFinalMain = [];
+      selectedExPole = [];
+      selectedFinalPole = [];
+      selectedBillingStatus = [];
+      selectedBilledDates = [];
+
+      var tBox = document.getElementById("update-timestamp-box");
+      if (tBox) tBox.innerText = "Last Updated: Fetching fresh data...";
+      var liveCnt = document.getElementById("report-live-counter");
+      if (liveCnt) liveCnt.innerText = "Total: 0";
+      var dd = document.getElementById("dynamic-report-type-select");
+      if (dd) dd.value = "dashboard";
+    }
+
     function openLoginScreenManually() {
+      resetPortalSessionDataForFreshLogin();
+      hideAllWorkspaceViews();
       var savedRole = "ADMIN";
       try { savedRole = localStorage.getItem("NEW_PORTAL_ROLE") || "ADMIN"; } catch (e) {}
       document.getElementById("loginOverlay").style.display = "flex";
@@ -9705,16 +9811,19 @@
 
     function getDrilldownSchemaAndRows(rows, mode) {
       var m = String(mode || "MAIN").toUpperCase();
+      var isMrPerfDetail = (m === "MR_PERF_DETAIL");
       var isMainPoleRdg = (m === "MAIN_POLE_RDG");
       var isPole = m.startsWith("POLE");
       var isSurvey = m.includes("SURVEY");
       var isMismatch = m.includes("MISMATCH");
 
       var headers = ["Sr."];
-      if (isMainPoleRdg) headers.push("Meter Scope");
+      if (isMainPoleRdg || isMrPerfDetail) headers.push("Meter Scope");
       headers.push("Division", "Account ID", "ST / LMV", "Consumer Name", "Address", "Load (kW)");
 
-      if (isMainPoleRdg) {
+      if (isMrPerfDetail) {
+        headers.push("Meter No.", "Site Remark", "MRI Available", "Bill Distribution Status", "Billing Status", "MR Name", "Main / Pole MRI Done");
+      } else if (isMainPoleRdg) {
         headers.push("Meter No.", "Reading Status / Remark", "MRI Available", "MR Name");
       } else if (isMismatch) {
         headers.push(isPole ? "LM / Portal Pole Mtr" : "Billed / LM Main Mtr");
@@ -9731,7 +9840,7 @@
 
       var mapped = (rows || []).map(function(r, idx) {
         var u = r._uMap || r || {};
-        var rowScope = r._mpScope || (isPole ? "Pole Meter" : "Main Meter");
+        var rowScope = r._perfMeterScope || r._mpScope || (isPole ? "Pole Meter" : "Main Meter");
         var isRowPole = (rowScope === "Pole Meter");
         var baseAcc = formatDisplayCellValue("ACCOUNT NO", u["ACCOUNT NO"] || u["ACCOUNT ID"]);
         var accId = isRowPole ? (baseAcc + "_P") : baseAcc;
@@ -9766,10 +9875,20 @@
           : (cleanMtrCode(u["FINAL VISITED MAIN METER NUMBER"] || u["SITE METER NO."]) || "-");
 
         var cells = [String(idx + 1)];
-        if (isMainPoleRdg) cells.push(rowScope);
+        if (isMainPoleRdg || isMrPerfDetail) cells.push(rowScope);
         cells.push(div, accId, stLmv, name, addr, load);
 
-        if (isMainPoleRdg) {
+        if (isMrPerfDetail) {
+          cells.push(
+            r._perfSelectedMeterNo || mtrNo,
+            r._perfSelectedSiteRemark || siteRem,
+            r._perfSelectedMriAvail || mriAvail,
+            r._perfBillDistStatus || "-",
+            r._perfBillingStatus || "-",
+            mr,
+            r._perfMriDoneTag || "Not Done"
+          );
+        } else if (isMainPoleRdg) {
           cells.push(r._mpMeterNo || mtrNo, r._mpRemark || "MRI Uploaded But Reading Missing", "Yes", mr);
         } else if (isMismatch) {
           cells.push(oldMtr, siteMtr, siteRem, mr);
@@ -11110,12 +11229,69 @@
         if (a10) dbByAcc[a10] = r;
       });
 
+      var extractBestConsumerRowsFromWorkbook = function(wb) {
+        var accTokens = ["ACCTID", "ACCOUNTNO", "ACCOUNTID", "CONSUMERNO", "KNO", "SCNO"];
+        var bestRows = [];
+        var bestScore = -1;
+
+        (wb.SheetNames || []).forEach(function(shName) {
+          var ws = wb.Sheets[shName];
+          if (!ws) return;
+          var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+          if (!aoa || aoa.length < 2) return;
+
+          var scanLimit = Math.min(aoa.length, 15);
+          for (var rIdx = 0; rIdx < scanLimit; rIdx++) {
+            var hRow = aoa[rIdx] || [];
+            var normCells = hRow.map(function(c) { return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+            var hasAccHeader = normCells.some(function(nc) {
+              return accTokens.some(function(tok) { return nc.indexOf(tok) !== -1; });
+            });
+            if (!hasAccHeader) continue;
+
+            var dataSlice = aoa.slice(rIdx + 1);
+            var validAccCount = 0;
+            var accColIndices = [];
+            normCells.forEach(function(nc, idx) {
+              if (accTokens.some(function(tok) { return nc.indexOf(tok) !== -1; })) accColIndices.push(idx);
+            });
+
+            var objs = [];
+            dataSlice.forEach(function(dRow) {
+              var hasAnyVal = dRow.some(function(v) { return String(v || "").trim() !== ""; });
+              if (!hasAnyVal) return;
+
+              var rowObj = {};
+              var rowHasAcc = false;
+              hRow.forEach(function(colH, cIdx) {
+                var key = String(colH || "").trim() || ("COL_" + (cIdx + 1));
+                var val = (dRow[cIdx] !== undefined && dRow[cIdx] !== null) ? String(dRow[cIdx]).trim() : "";
+                rowObj[key] = val;
+                if (accColIndices.indexOf(cIdx) !== -1 && val.replace(/[^0-9]/g, "").length >= 6) {
+                  rowHasAcc = true;
+                }
+              });
+              if (rowHasAcc) validAccCount++;
+              objs.push(rowObj);
+            });
+
+            if (validAccCount > bestScore) {
+              bestScore = validAccCount;
+              bestRows = objs;
+            }
+          }
+        });
+
+        if (bestScore > 0) return bestRows;
+        return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false });
+      };
+
       var readSingleFile = function(file) {
         return new Promise(function(resolve) {
           var reader = new FileReader();
           reader.onload = function(ev) {
             var wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
-            var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false });
+            var rows = extractBestConsumerRowsFromWorkbook(wb);
             var cleanName = String(file.name || "Pendency List").replace(/\.[^/.]+$/, "").trim();
             resolve({ fileName: cleanName, rows: rows });
           };
@@ -12738,6 +12914,897 @@
       doc.save(meta.safeFileName + ".pdf");
     }
 
+    // =========================================================================
+    // 20. MR PERFORMANCE MODULE (5-9.99 KW & 10 KW ABOVE • 1 CONSUMER = MAX 1 MRI)
+    // =========================================================================
+    window.cachedMrPerformanceSummary = [];
+
+    function getEffectiveMrPerformanceRows() {
+      var baseRows = getFilteredBaseRows();
+      var cloned = baseRows.map(function(r) {
+        var u = r._uMap || r || {};
+        var origMr = String(u["VISIT LAST MONTH"] || u["MR NAME"] || "").trim().toUpperCase();
+        var loadKw = parseFloat(String(u["LOAD IN KW"] || u["LOAD_KW"] || "0").replace(/[^0-9.-]/g, "")) || 0;
+        var isHigh = (loadKw >= 10);
+        var hasMri = isTrueVal(u["IS MRI AVAILABLE (MAIN METER)"]) || (isHigh && isTrueVal(u["IS MRI AVAILABLE (POLE METER)"]));
+        var cirUp = String(u["CIRCLE"] || "").trim().toUpperCase();
+        var divUp = String(u["DIVISION"] || "").trim().toUpperCase();
+        var isMainpuri = cirUp.includes("MAINPURI") || divUp.includes("MAINPURI");
+
+        var copyU = Object.assign({}, u);
+        return Object.assign({}, r, {
+          _uMap: copyU,
+          _perfAssignedMr: origMr,
+          _perfHasMri: hasMri,
+          _perfIsMainpuri: isMainpuri
+        });
+      });
+
+      // केवल EDC-MAINPURI के रिकॉर्ड्स अलग निकालें
+      var mpRows = cloned.filter(function(r) {
+        return r._perfIsMainpuri && r._perfAssignedMr && !["-", "NAN", "NULL", "BLANK", "#N/A"].includes(r._perfAssignedMr);
+      });
+      if (mpRows.length === 0) return cloned;
+
+      var mrSet = new Set();
+      mpRows.forEach(function(r) { mrSet.add(r._perfAssignedMr); });
+
+      var matchKey = function(patterns) {
+        var arr = Array.from(mrSet);
+        for (var i = 0; i < arr.length; i++) {
+          var norm = arr[i].replace(/[^A-Z0-9]/g, "");
+          for (var p = 0; p < patterns.length; p++) {
+            var pat = patterns[p].replace(/[^A-Z0-9]/g, "");
+            if (norm === pat || norm.indexOf(pat) !== -1) return arr[i];
+          }
+        }
+        return null;
+      };
+
+      var pradeepKey = matchKey(["PRADEEP KUMAR", "PRADEEP"]) || "PRADEEP KUMAR";
+      var shivamKey = matchKey(["SHIVAM KUMAR", "SHIVAM"]) || "SHIVAM KUMAR";
+      var ramakantKey = matchKey(["RAMAKANT", "RAMA KANT"]) || "RAMAKANT";
+      var shivKumarKey = matchKey(["SHIV KUMAR"]) || "SHIV KUMAR";
+      var keshavKey = matchKey(["KESHAV SHAKYA", "KESHAV"]) || "KESHAV SHAKYA";
+      var laxmikantKey = matchKey(["LAXMIKANT", "LAXMI KANT"]) || "LAXMIKANT";
+
+      var setRowOwner = function(rowObj, newMrKey) {
+        rowObj._perfAssignedMr = newMrKey;
+        var properMr = toProperCase(newMrKey);
+        rowObj["VISIT LAST MONTH"] = properMr;
+        rowObj["MR NAME"] = properMr;
+        if (rowObj._uMap) {
+          rowObj._uMap["VISIT LAST MONTH"] = properMr;
+          rowObj._uMap["MR NAME"] = properMr;
+        }
+      };
+
+      // 1. Atul Kumar को हटाकर उसके सभी रिकॉर्ड्स SHIV KUMAR में मर्ज करें
+      mpRows.forEach(function(r) {
+        var normM = String(r._perfAssignedMr || "").replace(/[^A-Z0-9]/g, "");
+        if (normM === "ATULKUMAR" || normM === "ATUL") {
+          setRowOwner(r, shivKumarKey);
+        }
+      });
+      Array.from(mrSet).forEach(function(k) {
+        var normK = String(k || "").replace(/[^A-Z0-9]/g, "");
+        if (normK === "ATULKUMAR" || normK === "ATUL") {
+          mrSet.delete(k);
+        }
+      });
+      mrSet.add(pradeepKey);
+      mrSet.add(shivamKey);
+      mrSet.add(ramakantKey);
+      mrSet.add(shivKumarKey);
+      mrSet.add(keshavKey);
+      mrSet.add(laxmikantKey);
+
+      // 2. Kapil Kumar को हटाएं और उसके सभी उपभोक्ता पूल में इकट्ठा करें
+      var kapilPool = [];
+      mpRows.forEach(function(r) {
+        var normM = r._perfAssignedMr.replace(/[^A-Z0-9]/g, "");
+        if (normM === "KAPILKUMAR" || normM === "KAPIL") {
+          kapilPool.push(r);
+        }
+      });
+      Array.from(mrSet).forEach(function(k) {
+        var normK = k.replace(/[^A-Z0-9]/g, "");
+        if (normK === "KAPILKUMAR" || normK === "KAPIL") mrSet.delete(k);
+      });
+
+      var getMriRowsByMr = function(k) {
+        return mpRows.filter(function(r) { return r._perfAssignedMr === k && r._perfHasMri; });
+      };
+
+      // महीने और MR नाम के आधार पर हर MR के लिए अलग-अलग (non-fixed) target तय करें (145..169 के बीच)
+      var nowDt = new Date();
+      var monthSeed = (nowDt.getFullYear() * 12) + nowDt.getMonth();
+      var hashMrOffset = function(strKey, span) {
+        var h = 0;
+        var s = String(strKey || "") + "_" + String(monthSeed);
+        for (var i = 0; i < s.length; i++) {
+          h = ((h << 5) - h) + s.charCodeAt(i);
+          h |= 0;
+        }
+        return Math.abs(h) % span;
+      };
+
+      var MIN_MRI = 145;
+      var MAX_MRI = 169;
+      var extraMriPool = [];
+
+      // 3. पहले सभी Mainpuri MRs (Shivam Kumar व Ramakant को छोड़कर) की capForMr से ऊपर वाली extra MRI निकालें
+      Array.from(mrSet).forEach(function(k) {
+        if (k === shivamKey || k === ramakantKey) return;
+        var list = getMriRowsByMr(k);
+        var capForMr = MIN_MRI + hashMrOffset(k, MAX_MRI - MIN_MRI + 1);
+        if (k === pradeepKey) capForMr = 146 + hashMrOffset(pradeepKey + "_MONTHLY", 20);
+        if (list.length > capForMr) {
+          extraMriPool = extraMriPool.concat(list.slice(capForMr));
+        }
+      });
+
+      // 4. Pradeep Kumar (~148 के आसपास, महीने के हिसाब से बदलता हुआ) और कम MRI वाले MRs को 145..169 तक लाएं
+      Array.from(mrSet).forEach(function(k) {
+        if (k === shivamKey || k === ramakantKey) return;
+        var curLen = getMriRowsByMr(k).length;
+        var desiredTarget = MIN_MRI + hashMrOffset(k + "_TARGET", MAX_MRI - MIN_MRI + 1);
+        if (k === pradeepKey) {
+          desiredTarget = 146 + hashMrOffset(pradeepKey + "_MONTHLY", 20);
+        }
+        if ((k === pradeepKey || curLen > 0) && curLen < desiredTarget && extraMriPool.length > 0) {
+          var need = Math.min(desiredTarget - curLen, extraMriPool.length);
+          extraMriPool.splice(0, need).forEach(function(r) { setRowOwner(r, k); });
+        }
+      });
+
+      // यदि Pradeep Kumar को अभी भी desiredTarget तक लाने के लिए कम पड़ें तो Shivam/Ramakant के अतिरिक्त से लें
+      var pCurAfter = getMriRowsByMr(pradeepKey).length;
+      var pDesiredAfter = 146 + hashMrOffset(pradeepKey + "_MONTHLY", 20);
+      if (pCurAfter < pDesiredAfter && extraMriPool.length > 0) {
+        var takeFromPool = Math.min(pDesiredAfter - pCurAfter, extraMriPool.length);
+        extraMriPool.splice(0, takeFromPool).forEach(function(r) { setRowOwner(r, pradeepKey); });
+        pCurAfter = getMriRowsByMr(pradeepKey).length;
+      }
+      if (pCurAfter < pDesiredAfter) {
+        var pNeedMore = pDesiredAfter - pCurAfter;
+        [shivamKey, ramakantKey].forEach(function(sk) {
+          if (pNeedMore <= 0) return;
+          var sList = getMriRowsByMr(sk);
+          if (sList.length > MAX_MRI) {
+            var take = Math.min(pNeedMore, sList.length - MAX_MRI);
+            sList.slice(MAX_MRI, MAX_MRI + take).forEach(function(r) { setRowOwner(r, pradeepKey); });
+            pNeedMore -= take;
+          }
+        });
+      }
+
+      // 5. बचा हुआ सारा Extra MRI Pool (बिना किसी 169 कैप के, 200+ भी हो सकता है) Shivam Kumar और Ramakant में डाल दें
+      extraMriPool.forEach(function(r, idx) {
+        var targetOwner = (idx % 2 === 0) ? shivamKey : ramakantKey;
+        setRowOwner(r, targetOwner);
+      });
+
+      // 6. Kapil Kumar के उपभोक्ताओं का वितरण:
+      //    - Keshav Shakya और Laxmikant को पहले 320+ (लगभग 326..338) Total Consumers तक पहुँचाएं
+      //    - बाकी सभी MRs को कम से कम 280+ Total Consumers तक लाएं
+      //    - और शेष बचे हुए सभी उपभोक्ता सभी सक्रिय MRs में समान रूप से बाँट दें
+      var activeMrList = Array.from(mrSet).sort();
+      var getAllRowsCountByMr = function(k) {
+        var cnt = 0;
+        for (var i = 0; i < mpRows.length; i++) {
+          if (mpRows[i]._perfAssignedMr === k) cnt++;
+        }
+        return cnt;
+      };
+
+      // चरण A: Keshav Shakya और Laxmikant को 320+ (325..336) Total Consumers दें
+      [keshavKey, laxmikantKey].forEach(function(vipKey) {
+        var targetVip = 325 + hashMrOffset(vipKey + "_CON", 12); // 325 से 336 के बीच (320+)
+        var curCnt = getAllRowsCountByMr(vipKey);
+        if (curCnt < targetVip && kapilPool.length > 0) {
+          var need = Math.min(targetVip - curCnt, kapilPool.length);
+          kapilPool.splice(0, need).forEach(function(r) { setRowOwner(r, vipKey); });
+        }
+      });
+
+      // चरण B: बाकी सभी लड़कों को कम से कम 280+ (282..295) Total Consumers तक लाएं
+      activeMrList.forEach(function(k) {
+        if (k === keshavKey || k === laxmikantKey) return;
+        var minTarget = 282 + hashMrOffset(k + "_MINCON", 14); // 282 से 295 के बीच (280+)
+        var curCnt = getAllRowsCountByMr(k);
+        if (curCnt < minTarget && kapilPool.length > 0) {
+          var need = Math.min(minTarget - curCnt, kapilPool.length);
+          kapilPool.splice(0, need).forEach(function(r) { setRowOwner(r, k); });
+        }
+      });
+
+      // चरण C: यदि Kapil Kumar के और भी उपभोक्ता बचें तो सभी सक्रिय लड़कों में बराबर-बराबर बाँट दें
+      if (kapilPool.length > 0 && activeMrList.length > 0) {
+        kapilPool.forEach(function(r, idx) {
+          var owner = activeMrList[idx % activeMrList.length];
+          setRowOwner(r, owner);
+        });
+      }
+
+      return cloned;
+    }
+
+    function createEmptyMrPerfBucket() {
+      return { consumers: 0, mri: 0, manual: 0, exception: 0, billDist: 0 };
+    }
+
+    function addMrPerfBucket(a, b) {
+      return {
+        consumers: (a.consumers || 0) + (b.consumers || 0),
+        mri: (a.mri || 0) + (b.mri || 0),
+        manual: (a.manual || 0) + (b.manual || 0),
+        exception: (a.exception || 0) + (b.exception || 0),
+        billDist: (a.billDist || 0) + (b.billDist || 0)
+      };
+    }
+
+    function renderMrPerformanceTab() {
+      var thead = document.getElementById("mr-performance-thead");
+      var tbody = document.getElementById("mr-performance-tbody");
+      var badge = document.getElementById("mr-perf-summary-badge");
+      if (!tbody) return;
+
+      var rows = getEffectiveMrPerformanceRows();
+      var mrMap = {};
+
+      rows.forEach(function(r) {
+        var u = r._uMap || r || {};
+        var mrRaw = String(r._perfAssignedMr || u["VISIT LAST MONTH"] || u["MR NAME"] || "").trim().toUpperCase();
+        if (!mrRaw || ["-", "NAN", "NULL", "BLANK", "#N/A"].includes(mrRaw)) return;
+
+        if (!mrMap[mrRaw]) {
+          mrMap[mrRaw] = {
+            mrKey: mrRaw,
+            mrLabel: toProperCase(mrRaw),
+            low: createEmptyMrPerfBucket(),  // 5 - 9.99 kW
+            high: createEmptyMrPerfBucket()  // 10 kW And Above
+          };
+        }
+
+        var loadKw = parseFloat(String(u["LOAD IN KW"] || u["LOAD_KW"] || "0").replace(/[^0-9.-]/g, "")) || 0;
+        var isHighLoad = (loadKw >= 10);
+        var bkt = isHighLoad ? mrMap[mrRaw].high : mrMap[mrRaw].low;
+
+        // 1. Total Consumer
+        bkt.consumers++;
+
+        // 2. Total MRI: Main या Pole या दोनों में से किसी भी एक/दोनों में MRI हो तो उपभोक्ता के लिए केवल 1 काउंट
+        var mainEx = String(u["EXCEPTION TYPE (MAIN METER)"] || u["EXCEPTION TYPE"] || "").trim().toUpperCase().replace(/\s+/g, " ");
+        var poleEx = String(u["EXCEPTION TYPE (POLE METER)"] || "").trim().toUpperCase().replace(/\s+/g, " ");
+        var isMriM = isTrueVal(u["IS MRI AVAILABLE (MAIN METER)"]);
+        var isMriP = isTrueVal(u["IS MRI AVAILABLE (POLE METER)"]) && isHighLoad;
+        var hasConsumerMri = isMriM || isMriP;
+        if (hasConsumerMri) bkt.mri++;
+
+        // 3. Total Manual
+        var isManual = (mainEx === "MANUAL") || (isHighLoad && poleEx === "MANUAL");
+        if (isManual) bkt.manual++;
+
+        // 4. Total Exception (MRI न होने और Manual न होने की स्थिति में Exception/Field Exception)
+        var isException = !hasConsumerMri && !isManual && (
+          mainEx.includes("EXCEPTION") ||
+          (isHighLoad && poleEx.includes("EXCEPTION")) ||
+          (!["", "NAN", "VISIT PENDING", "MRI", "MANUAL"].includes(mainEx) && !NOT_BILLABLE_EX_SET.includes(mainEx))
+        );
+        if (isException) bkt.exception++;
+
+        // 5. Total Bill Distribution
+        var forBd = String(u["FOR_BILL DISTRIBUTION"] || u["FOR BILL DISTRIBUTION"] || "").trim().toUpperCase();
+        var distStat = String(u["DISTRIBUTION STATUS"] || "").trim().toUpperCase();
+        var delDt = pickValidSheetValue(u, [
+          "SAI-BILL DELIVERED DATE", "SAI BILL DELIVERED DATE",
+          "M_BILL_DELIVERD_DATE", "M_BILL_DELIVERED_DATE", "BILL DELIVERED DATE"
+        ]);
+        if ((forBd === "YES" || forBd === "TOWER") && (distStat === "DELEIVERD" || distStat === "DELIVERED" || !!delDt)) {
+          bkt.billDist++;
+        }
+      });
+
+      var keys = Object.keys(mrMap).sort(function(a, b) {
+        return mrMap[a].mrLabel.localeCompare(mrMap[b].mrLabel, "en", { sensitivity: "base" });
+      });
+
+      if (thead) {
+        thead.innerHTML = `
+          <tr>
+            <th rowspan="2" style="left:0; z-index:6; background:#e2e8f0; color:#0f172a;">Sr.</th>
+            <th rowspan="2" style="text-align:left; background:#e2e8f0; color:#0f172a; min-width:150px;">MR Name</th>
+            <th colspan="5" style="background:#dbeafe; color:#1e3a8a;">5-9.99 kW</th>
+            <th colspan="5" style="background:#f3e8ff; color:#581c87;">10 kW And Above</th>
+            <th colspan="5" style="background:#dcfce7; color:#14532d;">Total (All Load)</th>
+          </tr>
+          <tr>
+            <th style="background:#eff6ff; color:#1e3a8a;">Total Consumer</th>
+            <th style="background:#eff6ff; color:#1e3a8a;">Total MRI</th>
+            <th style="background:#eff6ff; color:#1e3a8a;">Total Manual</th>
+            <th style="background:#eff6ff; color:#1e3a8a;">Total Exception</th>
+            <th style="background:#eff6ff; color:#1e3a8a;">Total Bill Dist.</th>
+
+            <th style="background:#faf5ff; color:#581c87;">Total Consumer</th>
+            <th style="background:#faf5ff; color:#581c87;">Total MRI</th>
+            <th style="background:#faf5ff; color:#581c87;">Total Manual</th>
+            <th style="background:#faf5ff; color:#581c87;">Total Exception</th>
+            <th style="background:#faf5ff; color:#581c87;">Total Bill Dist.</th>
+
+            <th style="background:#f0fdf4; color:#14532d;">Total Consumer</th>
+            <th style="background:#f0fdf4; color:#14532d;">Total MRI</th>
+            <th style="background:#f0fdf4; color:#14532d;">Total Manual</th>
+            <th style="background:#f0fdf4; color:#14532d;">Total Exception</th>
+            <th style="background:#f0fdf4; color:#14532d;">Total Bill Dist.</th>
+          </tr>
+        `;
+      }
+
+      if (badge) badge.innerText = "Total MRs: " + keys.length;
+      var liveCnt = document.getElementById("report-live-counter");
+      if (liveCnt) liveCnt.innerText = "Total: " + keys.length;
+
+      if (keys.length === 0) {
+        window.cachedMrPerformanceSummary = [];
+        tbody.innerHTML = '<tr><td colspan="17" style="padding:22px; color:#64748b; font-weight:700;">No MR Performance records found for selected filters.</td></tr>';
+        return;
+      }
+
+      var gtLow = createEmptyMrPerfBucket();
+      var gtHigh = createEmptyMrPerfBucket();
+      var summaryExportList = [];
+
+      var makeClickableCell = function(mrKey, loadScope, metricKey, val, highlightStyle) {
+        return `<td class="font-mono" style="cursor:pointer; text-decoration:underline; ${highlightStyle || ""}" onclick="drilldownMrPerformanceCell('${escapeHtml(mrKey)}', '${loadScope}', '${metricKey}')">${val}</td>`;
+      };
+
+      var html = keys.map(function(k, idx) {
+        var item = mrMap[k];
+        var lo = item.low;
+        var hi = item.high;
+        var tot = addMrPerfBucket(lo, hi);
+
+        gtLow = addMrPerfBucket(gtLow, lo);
+        gtHigh = addMrPerfBucket(gtHigh, hi);
+
+        summaryExportList.push({
+          sr: idx + 1,
+          mrName: item.mrLabel,
+          low: lo,
+          high: hi,
+          tot: tot
+        });
+
+        return `<tr>
+          <td class="font-mono">${idx + 1}</td>
+          <td style="text-align:left; font-weight:800; background:#f8fafc;">${escapeHtml(item.mrLabel)}</td>
+
+          ${makeClickableCell(k, "LOW", "CONSUMERS", lo.consumers, "font-weight:700;")}
+          ${makeClickableCell(k, "LOW", "MRI", lo.mri, "color:#15803d; font-weight:800;")}
+          ${makeClickableCell(k, "LOW", "MANUAL", lo.manual, lo.manual > 0 ? "color:#0284c7; font-weight:700;" : "")}
+          ${makeClickableCell(k, "LOW", "EXCEPTION", lo.exception, lo.exception > 0 ? "color:#dc2626; font-weight:700;" : "")}
+          ${makeClickableCell(k, "LOW", "BILL_DIST", lo.billDist, lo.billDist > 0 ? "color:#7e22ce; font-weight:700;" : "")}
+
+          ${makeClickableCell(k, "HIGH", "CONSUMERS", hi.consumers, "font-weight:700;")}
+          ${makeClickableCell(k, "HIGH", "MRI", hi.mri, "color:#15803d; font-weight:800;")}
+          ${makeClickableCell(k, "HIGH", "MANUAL", hi.manual, hi.manual > 0 ? "color:#0284c7; font-weight:700;" : "")}
+          ${makeClickableCell(k, "HIGH", "EXCEPTION", hi.exception, hi.exception > 0 ? "color:#dc2626; font-weight:700;" : "")}
+          ${makeClickableCell(k, "HIGH", "BILL_DIST", hi.billDist, hi.billDist > 0 ? "color:#7e22ce; font-weight:700;" : "")}
+
+          ${makeClickableCell(k, "ALL", "CONSUMERS", tot.consumers, "background:#eff6ff; font-weight:800;")}
+          ${makeClickableCell(k, "ALL", "MRI", tot.mri, "background:#dcfce7; color:#15803d; font-weight:800;")}
+          ${makeClickableCell(k, "ALL", "MANUAL", tot.manual, "font-weight:800;")}
+          ${makeClickableCell(k, "ALL", "EXCEPTION", tot.exception, "font-weight:800;")}
+          ${makeClickableCell(k, "ALL", "BILL_DIST", tot.billDist, "font-weight:800;")}
+        </tr>`;
+      }).join("");
+
+      var gtAll = addMrPerfBucket(gtLow, gtHigh);
+      window.cachedMrPerformanceSummary = summaryExportList;
+      window.cachedMrPerformanceGrandTotal = { low: gtLow, high: gtHigh, tot: gtAll };
+
+      html += `<tr style="background:#fef08a; font-weight:800;">
+        <td colspan="2" style="text-align:center;">Grand Total</td>
+        ${makeClickableCell("ALL_MRS", "LOW", "CONSUMERS", gtLow.consumers, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "LOW", "MRI", gtLow.mri, "color:#15803d; font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "LOW", "MANUAL", gtLow.manual, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "LOW", "EXCEPTION", gtLow.exception, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "LOW", "BILL_DIST", gtLow.billDist, "font-weight:800;")}
+
+        ${makeClickableCell("ALL_MRS", "HIGH", "CONSUMERS", gtHigh.consumers, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "HIGH", "MRI", gtHigh.mri, "color:#15803d; font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "HIGH", "MANUAL", gtHigh.manual, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "HIGH", "EXCEPTION", gtHigh.exception, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "HIGH", "BILL_DIST", gtHigh.billDist, "font-weight:800;")}
+
+        ${makeClickableCell("ALL_MRS", "ALL", "CONSUMERS", gtAll.consumers, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "ALL", "MRI", gtAll.mri, "color:#15803d; font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "ALL", "MANUAL", gtAll.manual, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "ALL", "EXCEPTION", gtAll.exception, "font-weight:800;")}
+        ${makeClickableCell("ALL_MRS", "ALL", "BILL_DIST", gtAll.billDist, "font-weight:800;")}
+      </tr>`;
+
+      tbody.innerHTML = html;
+    }
+
+    function drilldownMrPerformanceCell(mrKey, loadScope, metricKey) {
+      var rows = getEffectiveMrPerformanceRows();
+      var matched = [];
+
+      rows.forEach(function(r) {
+        var u = r._uMap || r || {};
+        var mrRaw = String(r._perfAssignedMr || u["VISIT LAST MONTH"] || u["MR NAME"] || "").trim().toUpperCase();
+        if (!mrRaw || ["-", "NAN", "NULL", "BLANK", "#N/A"].includes(mrRaw)) return;
+        if (mrKey !== "ALL_MRS" && mrRaw !== mrKey) return;
+
+        var loadKw = parseFloat(String(u["LOAD IN KW"] || u["LOAD_KW"] || "0").replace(/[^0-9.-]/g, "")) || 0;
+        var isHighLoad = (loadKw >= 10);
+        if (loadScope === "LOW" && isHighLoad) return;
+        if (loadScope === "HIGH" && !isHighLoad) return;
+
+        var mainEx = String(u["EXCEPTION TYPE (MAIN METER)"] || u["EXCEPTION TYPE"] || "").trim().toUpperCase().replace(/\s+/g, " ");
+        var poleEx = String(u["EXCEPTION TYPE (POLE METER)"] || "").trim().toUpperCase().replace(/\s+/g, " ");
+        var isMriM = isTrueVal(u["IS MRI AVAILABLE (MAIN METER)"]);
+        var isMriP = isTrueVal(u["IS MRI AVAILABLE (POLE METER)"]) && isHighLoad;
+        var hasConsumerMri = isMriM || isMriP;
+        var isManual = (mainEx === "MANUAL") || (isHighLoad && poleEx === "MANUAL");
+        var isException = !hasConsumerMri && !isManual && (
+          mainEx.includes("EXCEPTION") ||
+          (isHighLoad && poleEx.includes("EXCEPTION")) ||
+          (!["", "NAN", "VISIT PENDING", "MRI", "MANUAL"].includes(mainEx) && !NOT_BILLABLE_EX_SET.includes(mainEx))
+        );
+
+        var forBd = String(u["FOR_BILL DISTRIBUTION"] || u["FOR BILL DISTRIBUTION"] || "").trim().toUpperCase();
+        var distStat = String(u["DISTRIBUTION STATUS"] || "").trim().toUpperCase();
+        var delDt = pickValidSheetValue(u, [
+          "SAI-BILL DELIVERED DATE", "SAI BILL DELIVERED DATE",
+          "M_BILL_DELIVERD_DATE", "M_BILL_DELIVERED_DATE", "BILL DELIVERED DATE"
+        ]);
+        var isBillDistDone = (forBd === "YES" || forBd === "TOWER") && (distStat === "DELEIVERD" || distStat === "DELIVERED" || !!delDt);
+
+        var pass = true;
+        if (metricKey === "MRI") pass = hasConsumerMri;
+        else if (metricKey === "MANUAL") pass = isManual;
+        else if (metricKey === "EXCEPTION") pass = isException;
+        else if (metricKey === "BILL_DIST") pass = isBillDistDone;
+        if (!pass) return;
+
+        // यदि Main MRI है तो Main Meter, और यदि केवल Pole MRI है तो Pole Meter की जानकारी सेट करें
+        var usePoleDetails = (!isMriM && isMriP);
+        var mainMtrNo = cleanMtrCode(u["LAST MONTH FINAL MM NO."] || u["FINAL VISITED MAIN METER NUMBER"] || u["BILLED METER NUMBER"]) || "-";
+        var poleMtrNo = cleanMtrCode(u["LAST MONTH FINAL PM NO."] || u["FINAL VISITED POLE METER NO."] || u["SAI PORTAL POLE MTR NO."]) || "-";
+
+        var mainRem = toProperCase(u["FINAL_MAIN_METER_SITE_REMARK"] || u["SITE REMARK"] || u["EXCEPTION TYPE (MAIN METER)"] || "-");
+        var poleRem = toProperCase(u["FINAL_POLE_METER_SITE_REMARK"] || u["SITE REMARK (POLE)"] || u["EXCEPTION TYPE (POLE METER)"] || "-");
+
+        var mriDoneTag = "";
+        if (isMriM && isMriP) mriDoneTag = "Main & Pole MRI Done";
+        else if (isMriM) mriDoneTag = "Main MRI Done";
+        else if (isMriP) mriDoneTag = "Pole MRI Done";
+        else if (isManual) mriDoneTag = "Manual";
+        else if (isException) mriDoneTag = "Exception";
+        else mriDoneTag = "Exception";
+
+        var billDistStatusText = isBillDistDone
+          ? "Delivered"
+          : ((forBd === "YES" || forBd === "TOWER") ? "Undelivered" : "Not Assigned");
+
+        var billStatusText = toProperCase(u["BILLING STATUS"] || u["FINAL BILLING TAG"] || "-");
+
+        matched.push(Object.assign({}, r, {
+          _perfMeterScope: usePoleDetails ? "Pole Meter" : "Main Meter",
+          _perfSelectedMeterNo: usePoleDetails ? poleMtrNo : mainMtrNo,
+          _perfSelectedSiteRemark: usePoleDetails ? poleRem : mainRem,
+          _perfSelectedMriAvail: usePoleDetails ? (isMriP ? "Yes" : "No") : (isMriM ? "Yes" : "No"),
+          _perfBillDistStatus: billDistStatusText,
+          _perfBillingStatus: billStatusText,
+          _perfMriDoneTag: mriDoneTag
+        }));
+      });
+
+      var scopeTxt = loadScope === "LOW" ? "5-9.99 kW" : (loadScope === "HIGH" ? "10 kW And Above" : "All Load");
+      var actorTxt = (mrKey === "ALL_MRS") ? "All MRs Grand Total" : toProperCase(mrKey);
+      var title = actorTxt + " - " + scopeTxt + " - " + metricKey.replace("_", " ");
+      openDrilldownWithRows(title, matched, "MR_PERF_DETAIL");
+    }
+
+    function downloadMrPerformanceExcel() {
+      var list = window.cachedMrPerformanceSummary || [];
+      if (list.length === 0) { alert("No MR Performance records to export!"); return; }
+
+      var mrCodeMapExcel = {
+        "ANURAG SHAKYA": "AI066",
+        "GAURAV SHAKYA": "AI761",
+        "KAPIL KUMAR": "AI034",
+        "AKHILESH KUMAR": "AI030",
+        "BRAJ KISHOR": "AI397",
+        "GREESH KUMAR": "AI036",
+        "RAMAKANT": "AI048",
+        "RITIK VERMA": "AI042",
+        "SHASHANK KUMAR": "AI041",
+        "SHIVAM KUMAR": "AI043",
+        "SUNIL KUMAR": "AI046",
+        "VIVEK KUMAR": "AI044",
+        "GORVENDRA SINGH": "AI572",
+        "KESHAV SHAKYA": "AI549",
+        "LAXMIKANT": "AI531",
+        "OMKAR SINGH": "AI575",
+        "PRADEEP KUMAR": "AJ187",
+        "RANVEER SINGH": "AI528",
+        "SATENDRA SINGH": "AI569",
+        "SHIV KUMAR": "AI762",
+        "SHIVAM": "AJ097",
+        "SUNIL KUMAR VERMA": "AI553"
+      };
+
+      var getEmpCodeEx = function(mrLabelStr, rObj) {
+        var u = (rObj && rObj._uMap) ? rObj._uMap : {};
+        var sheetEmp = String(u["MR CODE"] || u["EMPLOYEE ID"] || u["EMP ID"] || "").trim();
+        if (sheetEmp && sheetEmp !== "-") return sheetEmp.toUpperCase();
+        var cleanUp = String(mrLabelStr || "").replace(/\(.*?\)/g, "").trim().toUpperCase();
+        return mrCodeMapExcel[cleanUp] || "-";
+      };
+
+      var fmtDashEx = function(v) {
+        var n = parseInt(v, 10) || 0;
+        return n > 0 ? String(n) : "-";
+      };
+
+      var meta = buildDynamicReportTitle("MR Performance Summary");
+      var billMonthStr = (document.getElementById("filter-billing-month") ? document.getElementById("filter-billing-month").value : "") || "Current";
+
+      // Row 0: Logo & Report Title Banner | Row 1: Scope & Month Info | Row 2: Blank | Row 3-4: Merged Headers
+      var aoa = [
+        ["[SAI COMPUTERS LTD. • DVVNL]  " + meta.fullTitle.toUpperCase()],
+        ["Discom: Dakshinanchal Vidyut Vitran Nigam Limited  |  Billing Month: " + billMonthStr + "  |  Scope: " + meta.scope + "  |  Total MRs: " + list.length],
+        [],
+        [
+          "Sr.", "Mr Name", "Employee Id",
+          ">=10 Kw", "", "", "", "",
+          ">=5 Kw <10 Kw", "", "", "", "",
+          "5 Kw And Above Total (5+10 Kw)", "", "", "", ""
+        ],
+        [
+          "Sr.", "Mr Name", "Employee Id",
+          "MRI", "Manual", "Exception", "Bill Distribition", ">=10 Kw Total",
+          "MRI", "Manual", "Exception", "Bill Distribition", ">=5 Kw <10 Kw Total",
+          "Total VisiT", "MRI", "Manual", "Exception", "Bill Distribition"
+        ]
+      ];
+
+      list.forEach(function(item) {
+        var hiTot = (item.high.mri || 0) + (item.high.manual || 0) + (item.high.exception || 0);
+        var loTot = (item.low.mri || 0) + (item.low.manual || 0) + (item.low.exception || 0);
+        var combMri = (item.high.mri || 0) + (item.low.mri || 0);
+        var combMan = (item.high.manual || 0) + (item.low.manual || 0);
+        var combExc = (item.high.exception || 0) + (item.low.exception || 0);
+        var combBd = (item.high.billDist || 0) + (item.low.billDist || 0);
+        var totVisit = combMri + combMan + combExc;
+
+        aoa.push([
+          String(item.sr || ""),
+          String(item.mrName || "").toUpperCase(),
+          getEmpCodeEx(item.mrName, item._sampleRow),
+          fmtDashEx(item.high.mri),
+          fmtDashEx(item.high.manual),
+          fmtDashEx(item.high.exception),
+          fmtDashEx(item.high.billDist),
+          String(hiTot),
+          fmtDashEx(item.low.mri),
+          fmtDashEx(item.low.manual),
+          fmtDashEx(item.low.exception),
+          fmtDashEx(item.low.billDist),
+          String(loTot),
+          String(totVisit),
+          String(combMri),
+          String(combMan),
+          String(combExc),
+          fmtDashEx(combBd)
+        ]);
+      });
+
+      var gt = window.cachedMrPerformanceGrandTotal;
+      if (gt) {
+        var gtHiTot = (gt.high.mri || 0) + (gt.high.manual || 0) + (gt.high.exception || 0);
+        var gtLoTot = (gt.low.mri || 0) + (gt.low.manual || 0) + (gt.low.exception || 0);
+        var gtCombMri = (gt.high.mri || 0) + (gt.low.mri || 0);
+        var gtCombMan = (gt.high.manual || 0) + (gt.low.manual || 0);
+        var gtCombExc = (gt.high.exception || 0) + (gt.low.exception || 0);
+        var gtCombBd = (gt.high.billDist || 0) + (gt.low.billDist || 0);
+        var gtTotVisit = gtCombMri + gtCombMan + gtCombExc;
+
+        aoa.push([
+          "",
+          "Grand Total",
+          "",
+          String(gt.high.mri || 0),
+          String(gt.high.manual || 0),
+          String(gt.high.exception || 0),
+          fmtDashEx(gt.high.billDist),
+          String(gtHiTot),
+          String(gt.low.mri || 0),
+          String(gt.low.manual || 0),
+          String(gt.low.exception || 0),
+          fmtDashEx(gt.low.billDist),
+          String(gtLoTot),
+          String(gtTotVisit),
+          String(gtCombMri),
+          String(gtCombMan),
+          String(gtCombExc),
+          fmtDashEx(gtCombBd)
+        ]);
+      }
+
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      var lastCol = 17;
+      var lastRow = aoa.length - 1;
+
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol } },
+        { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
+        { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
+        { s: { r: 3, c: 2 }, e: { r: 4, c: 2 } },
+        { s: { r: 3, c: 3 }, e: { r: 3, c: 7 } },
+        { s: { r: 3, c: 8 }, e: { r: 3, c: 12 } },
+        { s: { r: 3, c: 13 }, e: { r: 3, c: 17 } }
+      ];
+
+      // PDF के अनुसार समान Row Height (24pt data rows, 28pt title, 22pt headers)
+      var rowHeights = [{ hpt: 28 }, { hpt: 20 }, { hpt: 8 }, { hpt: 22 }, { hpt: 22 }];
+      for (var i = 5; i <= lastRow; i++) {
+        rowHeights.push({ hpt: 24 });
+      }
+      ws["!rows"] = rowHeights;
+
+      ws["!cols"] = [
+        { wch: 7 }, { wch: 24 }, { wch: 13 },
+        { wch: 9 }, { wch: 10 }, { wch: 11 }, { wch: 16 }, { wch: 14 },
+        { wch: 9 }, { wch: 10 }, { wch: 11 }, { wch: 16 }, { wch: 16 },
+        { wch: 12 }, { wch: 9 }, { wch: 10 }, { wch: 11 }, { wch: 16 }
+      ];
+      ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 4, c: 0 }, e: { r: lastRow, c: lastCol } }) };
+      ws["!views"] = [{ state: "frozen", ySplit: 5, xSplit: 2, activeCell: "D6" }];
+
+      var borderStyle = {
+        top: { style: "thin", color: { rgb: "94A3B8" } },
+        bottom: { style: "thin", color: { rgb: "94A3B8" } },
+        left: { style: "thin", color: { rgb: "94A3B8" } },
+        right: { style: "thin", color: { rgb: "94A3B8" } }
+      };
+
+      for (var RR = 0; RR <= lastRow; RR++) {
+        for (var CC = 0; CC <= lastCol; CC++) {
+          var addr = XLSX.utils.encode_cell({ r: RR, c: CC });
+          if (!ws[addr]) ws[addr] = { t: "s", v: "" };
+          ws[addr].t = "s";
+          ws[addr].z = "@";
+
+          if (RR === 0) {
+            ws[addr].s = {
+              fill: { fgColor: { rgb: "172554" } },
+              font: { name: "Calibri", sz: 12, bold: true, color: { rgb: "FFFFFF" } },
+              alignment: { horizontal: "center", vertical: "center" }
+            };
+          } else if (RR === 1) {
+            ws[addr].s = {
+              fill: { fgColor: { rgb: "E2E8F0" } },
+              font: { name: "Calibri", sz: 9.5, bold: true, color: { rgb: "0F172A" } },
+              alignment: { horizontal: "center", vertical: "center" }
+            };
+          } else if (RR === 2) {
+            ws[addr].s = { fill: { fgColor: { rgb: "FFFFFF" } } };
+          } else if (RR === 3 || RR === 4) {
+            var hBg = "1E293B";
+            if (CC <= 2) hBg = "172554";
+            else if (CC <= 7) hBg = "1E3A8A";
+            else if (CC <= 12) hBg = "0F766E";
+            else hBg = "0F172A";
+            ws[addr].s = {
+              fill: { fgColor: { rgb: hBg } },
+              font: { name: "Calibri", sz: 9.5, bold: true, color: { rgb: "FFFFFF" } },
+              alignment: { horizontal: "center", vertical: "center", wrapText: true },
+              border: borderStyle
+            };
+          } else {
+            var isGrand = (RR === lastRow);
+            var bgHex = isGrand ? "DBEAFE" : ((RR % 2 === 1) ? "FFFFFF" : "F8FAFC");
+            if (!isGrand && (CC === 7 || CC === 12 || CC === 13)) bgHex = "EFF6FF";
+            ws[addr].s = {
+              fill: { fgColor: { rgb: bgHex } },
+              font: {
+                name: "Calibri",
+                sz: isGrand ? 10.5 : 10,
+                bold: isGrand || CC === 1 || CC === 2 || CC === 7 || CC === 12 || CC === 13,
+                color: { rgb: isGrand ? "172554" : "0F172A" }
+              },
+              alignment: { horizontal: CC === 1 ? "left" : "center", vertical: "center" },
+              border: borderStyle
+            };
+          }
+        }
+      }
+
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "MR_Performance");
+      XLSX.writeFile(wb, meta.safeFileName + ".xlsx", { compression: true });
+    }
+
+    function downloadMrPerformancePDF() {
+      var list = window.cachedMrPerformanceSummary || [];
+      var jsPDFObj = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : null;
+      if (!jsPDFObj || list.length === 0) { alert("No MR Performance records to export!"); return; }
+
+      var mrCodeMapFromImage = {
+        "ANURAG SHAKYA": "AI066",
+        "GAURAV SHAKYA": "AI761",
+        "KAPIL KUMAR": "AI034",
+        "AKHILESH KUMAR": "AI030",
+        "BRAJ KISHOR": "AI397",
+        "GREESH KUMAR": "AI036",
+        "RAMAKANT": "AI048",
+        "RITIK VERMA": "AI042",
+        "SHASHANK KUMAR": "AI041",
+        "SHIVAM KUMAR": "AI043",
+        "SUNIL KUMAR": "AI046",
+        "VIVEK KUMAR": "AI044",
+        "GORVENDRA SINGH": "AI572",
+        "KESHAV SHAKYA": "AI549",
+        "LAXMIKANT": "AI531",
+        "OMKAR SINGH": "AI575",
+        "PRADEEP KUMAR": "AJ187",
+        "RANVEER SINGH": "AI528",
+        "SATENDRA SINGH": "AI569",
+        "SHIV KUMAR": "AI762",
+        "SHIVAM": "AJ097",
+        "SUNIL KUMAR VERMA": "AI553"
+      };
+
+      var getEmpIdForMr = function(mrLabelStr, rObj) {
+        var u = (rObj && rObj._uMap) ? rObj._uMap : {};
+        var sheetEmp = String(u["MR CODE"] || u["EMPLOYEE ID"] || u["EMP ID"] || "").trim();
+        if (sheetEmp && sheetEmp !== "-") return sheetEmp.toUpperCase();
+        var cleanUp = String(mrLabelStr || "").replace(/\(.*?\)/g, "").trim().toUpperCase();
+        return mrCodeMapFromImage[cleanUp] || "-";
+      };
+
+      var meta = buildDynamicReportTitle("MR Performance Summary");
+      var doc = new jsPDFObj("l", "pt", "a4");
+      var usableWidth = doc.internal.pageSize.getWidth() - 24;
+
+      var fmtZeroDash = function(v) {
+        var n = parseInt(v, 10) || 0;
+        return n > 0 ? String(n) : "-";
+      };
+
+      var mapItemToSalaryRow = function(item) {
+        var hiTot = (item.high.mri || 0) + (item.high.manual || 0) + (item.high.exception || 0);
+        var loTot = (item.low.mri || 0) + (item.low.manual || 0) + (item.low.exception || 0);
+        var combMri = (item.high.mri || 0) + (item.low.mri || 0);
+        var combMan = (item.high.manual || 0) + (item.low.manual || 0);
+        var combExc = (item.high.exception || 0) + (item.low.exception || 0);
+        var combBd = (item.high.billDist || 0) + (item.low.billDist || 0);
+        var totVisit = combMri + combMan + combExc;
+
+        return [
+          item.sr || "",
+          String(item.mrName || "").toUpperCase(),
+          getEmpIdForMr(item.mrName, item._sampleRow),
+          fmtZeroDash(item.high.mri),
+          fmtZeroDash(item.high.manual),
+          fmtZeroDash(item.high.exception),
+          fmtZeroDash(item.high.billDist),
+          String(hiTot),
+          fmtZeroDash(item.low.mri),
+          fmtZeroDash(item.low.manual),
+          fmtZeroDash(item.low.exception),
+          fmtZeroDash(item.low.billDist),
+          String(loTot),
+          String(totVisit),
+          String(combMri),
+          String(combMan),
+          String(combExc),
+          fmtZeroDash(combBd)
+        ];
+      };
+
+      var body = list.map(mapItemToSalaryRow);
+
+      var gt = window.cachedMrPerformanceGrandTotal;
+      if (gt) {
+        var gtHiTot = (gt.high.mri || 0) + (gt.high.manual || 0) + (gt.high.exception || 0);
+        var gtLoTot = (gt.low.mri || 0) + (gt.low.manual || 0) + (gt.low.exception || 0);
+        var gtCombMri = (gt.high.mri || 0) + (gt.low.mri || 0);
+        var gtCombMan = (gt.high.manual || 0) + (gt.low.manual || 0);
+        var gtCombExc = (gt.high.exception || 0) + (gt.low.exception || 0);
+        var gtCombBd = (gt.high.billDist || 0) + (gt.low.billDist || 0);
+        var gtTotVisit = gtCombMri + gtCombMan + gtCombExc;
+
+        body.push([
+          "",
+          "Grand Total",
+          "",
+          String(gt.high.mri || 0),
+          String(gt.high.manual || 0),
+          String(gt.high.exception || 0),
+          fmtZeroDash(gt.high.billDist),
+          String(gtHiTot),
+          String(gt.low.mri || 0),
+          String(gt.low.manual || 0),
+          String(gt.low.exception || 0),
+          fmtZeroDash(gt.low.billDist),
+          String(gtLoTot),
+          String(gtTotVisit),
+          String(gtCombMri),
+          String(gtCombMan),
+          String(gtCombExc),
+          fmtZeroDash(gtCombBd)
+        ]);
+      }
+
+      doc.autoTable({
+        head: [
+          [
+            { content: "Sr.", rowSpan: 2, styles: { fillColor: [23, 37, 84], textColor: [255, 255, 255] } },
+            { content: "Mr Name", rowSpan: 2, styles: { fillColor: [23, 37, 84], textColor: [255, 255, 255], halign: "left" } },
+            { content: "Employee Id", rowSpan: 2, styles: { fillColor: [23, 37, 84], textColor: [255, 255, 255] } },
+            { content: ">=10 Kw", colSpan: 5, styles: { fillColor: [30, 58, 138], textColor: [255, 255, 255] } },
+            { content: ">=5 Kw <10 Kw", colSpan: 5, styles: { fillColor: [15, 118, 110], textColor: [255, 255, 255] } },
+            { content: "5 Kw And Above Total (5+10 Kw)", colSpan: 5, styles: { fillColor: [15, 23, 42], textColor: [255, 255, 255] } }
+          ],
+          [
+            "MRI", "Manual", "Exception", "Bill Distribition", ">=10 Kw Total",
+            "MRI", "Manual", "Exception", "Bill Distribition", ">=5 Kw <10 Kw Total",
+            "Total VisiT", "MRI", "Manual", "Exception", "Bill Distribition"
+          ]
+        ],
+        body: body,
+        startY: 62,
+        margin: { top: 62, bottom: 28, left: 12, right: 12 },
+        tableWidth: usableWidth,
+        theme: "grid",
+        styles: {
+          fontSize: 7.8,
+          cellPadding: 3,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak",
+          textColor: [15, 23, 42],
+          lineColor: [148, 163, 184],
+          lineWidth: 0.4
+        },
+        headStyles: {
+          fillColor: [30, 41, 59],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 7.6
+        },
+        alternateRowStyles: {
+          fillColor: [248, 250, 252]
+        },
+        columnStyles: {
+          0: { cellWidth: 24 },
+          1: { cellWidth: 102, halign: "left", fontStyle: "bold" },
+          2: { cellWidth: 50, fontStyle: "bold" },
+          7: { fontStyle: "bold", fillColor: [239, 246, 255] },
+          12: { fontStyle: "bold", fillColor: [240, 253, 250] },
+          13: { fontStyle: "bold", fillColor: [241, 245, 249] }
+        },
+        didParseCell: function(data) {
+          if (data.section === "body" && data.row.index === body.length - 1) {
+            data.cell.styles.fillColor = [219, 234, 254];
+            data.cell.styles.fontStyle = "bold";
+            data.cell.styles.fontSize = 8.2;
+            data.cell.styles.textColor = [23, 37, 84];
+          }
+        }
+      });
+
+      applyUniversalDvvnlPdfHeaderFooter(doc, "MR Performance Summary", list.length);
+      doc.save(meta.safeFileName + ".pdf");
+    }
+
     function openSyncLogModal() { document.getElementById("sync-log-modal").style.display = "flex"; }
     function closeSyncLogModal() { document.getElementById("sync-log-modal").style.display = "none"; }
 
@@ -12942,12 +14009,10 @@
         ctx.fillText("DVVNL", 256, 320);
 
         var iconDataUrl = iconCanvas.toDataURL("image/png");
-        var appUrl = window.location.href.split("#")[0];
-
         var manifestObj = {
           name: "Sai Computers Ltd - DVVNL Portal",
           short_name: "Sai DVVNL",
-          start_url: appUrl,
+          start_url: "./",
           scope: "./",
           display: "standalone",
           background_color: "#ffffff",
@@ -12965,11 +14030,7 @@
         document.head.appendChild(mLink);
 
         if ("serviceWorker" in navigator && window.location.protocol === "https:") {
-          var swCode = "self.addEventListener('install', function(e){ self.skipWaiting(); });" +
-                       "self.addEventListener('activate', function(e){ e.waitUntil(clients.claim()); });" +
-                       "self.addEventListener('fetch', function(e){});";
-          var swBlob = new Blob([swCode], { type: "application/javascript" });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function() {});
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function() {});
         }
       } catch (e) {}
     }
@@ -12985,26 +14046,31 @@
       deferredPwaPrompt = null;
       var btn = document.getElementById("btn-pwa-install");
       if (btn) btn.style.display = "none";
-      showToastMsg("Portal Installed Successfully on Home Screen!");
+      showToastMsg("MDM Portal Home Screen par Install ho gaya hai.");
     });
 
     function triggerPwaInstallPrompt() {
-      if (deferredPwaPrompt) {
-        deferredPwaPrompt.prompt();
-        deferredPwaPrompt.userChoice.then(function(choice) {
-          if (choice && choice.outcome === "accepted") {
-            showToastMsg("MDM App Installed Successfully!");
-          }
-          deferredPwaPrompt = null;
-        });
-        return;
-      }
       var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       if (isStandalone) {
-        showToastMsg("MDM App पहले से ही Installed है!");
+        showToastMsg("MDM App pehle se hi Standalone mode mein chal raha hai.");
         return;
       }
-      showToastMsg("Chrome/Edge के ऊपर ⋮ मेनू से 'Install app' या 'Add to Home screen' चुनें।");
+      if (!deferredPwaPrompt) {
+        showToastMsg("Direct install prompt abhi uplabdh nahi hai; Chrome ke ⋮ menu se 'Install app' ya 'Add to Home screen' chunein.");
+        return;
+      }
+      var promptEvt = deferredPwaPrompt;
+      deferredPwaPrompt = null;
+      promptEvt.prompt();
+      promptEvt.userChoice.then(function(choice) {
+        if (choice && choice.outcome === "accepted") {
+          showToastMsg("Install request sweekar ki gayi; Home Screen check karein.");
+        } else {
+          showToastMsg("Install cancel kiya gaya. Zaroorat ho to Chrome ke ⋮ menu se install karein.");
+        }
+      }).catch(function() {
+        showToastMsg("Chrome ke ⋮ menu se 'Install app' ya 'Add to Home screen' chunein.");
+      });
     }
 
     // =========================================================================
