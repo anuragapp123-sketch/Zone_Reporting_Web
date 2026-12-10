@@ -21,6 +21,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23081833' stroke='%23facc15' stroke-width='3'/%3E%3Ctext x='32' y='29' font-family='Arial,sans-serif' font-size='18' font-weight='900' fill='%23facc15' text-anchor='middle'%3ESAI%3C/text%3E%3Ctext x='32' y='47' font-family='Arial,sans-serif' font-size='10' font-weight='800' fill='%2338bdf8' text-anchor='middle'%3EDVVNL%3C/text%3E%3C/svg%3E">
   <meta name="theme-color" content="#ea580c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1075,8 +1076,8 @@
     </div>
 
     <div class="topbar-right-actions">
-      <button type="button" id="btn-pwa-install" onclick="triggerPwaInstallPrompt()" title="Install MDM Portal as App" style="display:inline-flex; background:#ea580c; color:#ffffff; border:none; height:31px; padding:0 10px; border-radius:8px; font-size:11px; font-weight:800; align-items:center; gap:5px; cursor:pointer; box-shadow:0 2px 6px rgba(234,88,12,0.3); white-space:nowrap;">
-        <i class="fa-solid fa-download"></i> <span>MDM</span>
+      <button type="button" id="btn-pwa-install" onclick="triggerPwaInstallPrompt()" title="Install MDM Portal as App" style="display:none; background:#ea580c; color:#ffffff; border:none; height:31px; padding:0 10px; border-radius:8px; font-size:11px; font-weight:800; align-items:center; gap:5px; cursor:pointer; box-shadow:0 2px 6px rgba(234,88,12,0.3); white-space:nowrap;">
+        <i class="fa-solid fa-download"></i> <span>Install App</span>
       </button>
       <span id="network-status-pill" style="font-size:10.5px; font-weight:800; color:#15803d; background:#dcfce7; padding:3px 9px; border-radius:14px; border:1px solid #86efac;" class="d-none d-lg-inline-block">
         ● Online
@@ -1184,7 +1185,7 @@
         <!-- Billing Month & Year -->
         <div class="f-field-group">
           <label class="f-field-label">Billing Month & Year <span class="req-star">*</span></label>
-          <input type="text" id="filter-billing-month" class="f-control-box" readonly value="Loading...">
+          <input type="text" id="filter-billing-month" name="billing_month_readonly" autocomplete="off" class="f-control-box" readonly value="Loading...">
         </div>
 
         <!-- Zone -->
@@ -1264,7 +1265,7 @@
             <span id="lbl-mr" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">All Readers</span>
             <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#64748b;"></i>
           </div>
-          <div id="panel-mr" class="multiselect-dropdown-panel"></div>
+          <div id="panel-mr" class="multiselect-dropdown-panel" style="left:auto; right:0;"></div>
         </div>
 
         <!-- Exception Type (Main) -->
@@ -1331,7 +1332,7 @@
         <div class="f-field-group" style="grid-column: span 2;">
           <label class="f-field-label">Account Number / Meter No / Name</label>
           <div style="position:relative;">
-            <input type="text" id="live-search-input" class="f-control-box" placeholder="Enter Account No, Meter No or Consumer Name..." oninput="handleSearchInputChange(this.value)" style="padding-right:28px; cursor:text;">
+            <input type="search" id="live-search-input" name="portal_live_keyword_search" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" class="f-control-box" placeholder="Enter Account No, Meter No or Consumer Name..." oninput="handleSearchInputChange(this.value)" style="padding-right:28px; cursor:text;">
             <i class="fa-solid fa-circle-xmark" id="search-clear-btn" onclick="clearLiveSearchInput()" style="display:none; position:absolute; right:9px; top:50%; transform:translateY(-50%); color:#94a3b8; cursor:pointer; font-size:12px;"></i>
           </div>
         </div>
@@ -1349,11 +1350,11 @@
           </button>
           <!-- Consumer 360 Bulk Controls -->
           <div id="c360-topbar-bulk-controls" style="display:none; gap:8px; align-items:center;">
-            <input type="file" id="c360-bulk-upload-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleBulkConsumer360Upload(this)">
+            <input type="file" id="c360-topbar-bulk-upload-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleBulkConsumer360Upload(this)">
             <button type="button" class="btn-light-outline" onclick="downloadBulk360SampleTemplate()" style="color:#0284c7; border-color:#bae6fd;">
               <i class="fa-solid fa-download"></i> Sample Excel
             </button>
-            <button type="button" class="btn-light-outline" onclick="document.getElementById('c360-bulk-upload-file').click()" style="color:#059669; border-color:#a7f3d0; background:#ecfdf5;">
+            <button type="button" class="btn-light-outline" onclick="document.getElementById('c360-topbar-bulk-upload-file').click()" style="color:#059669; border-color:#a7f3d0; background:#ecfdf5;">
               <i class="fa-solid fa-cloud-arrow-up"></i> Bulk 360 Export
             </button>
           </div>
@@ -3028,13 +3029,6 @@
         columns: "METER TYPE, ZONE, CIRCLE, DIVISION, SUB DIVISION NAME, ACCOUNT NO, CONSUMER-NAME, LOAD IN KW, BILLED METER NUMBER, CURRENT MONTH METER NO., CURRENT MONTH REMARK, CURRENT MRI AVAILABLE, LAST MONTH REMARK, LAST MONTH MRI AVAILABLE, LAST 2 MONTH REMARK, LAST 2 MONTH MRI AVAILABLE, MR NAME"
       },
       {
-        id: "rpt_mr_name_mismatch",
-        name: "MR Name Mismatch Report",
-        icon: "fa-user-xmark", color: "#0369a1", bg: "#f0f9ff",
-        conditions: "",
-        columns: "ZONE, CIRCLE, DIVISION, ACCOUNT ID, MR LOGIN VISIT DATA, ASSINE IN VISIT DATA, ISSPL ASSINED MR NAME, ISSPL ASSINE LOGIN, STATUS, HLT, EXCEPTION TYPE, IS MRI AVAILABLE"
-      },
-      {
         id: "rpt_mri_avail_remark_other",
         name: "MRI Available But Remark Other Than MRI",
         icon: "fa-comment-dots", color: "#b45309", bg: "#fffbeb",
@@ -3042,11 +3036,11 @@
         columns: "ZONE, CIRCLE, DIVISION, SUB DIVISION NAME, ACCOUNT NO, CONSUMER TYPE, METER TYPE (MAIN/POLE), CONSUMER-NAME, LOAD IN KW, LAST MONTH METER NO., SITE METER NUMBER, EXCEPTION TYPE, SITE REMARK, IS MRI AVAILABLE, MR NAME"
       },
       {
-        id: "rpt_visited_mri_avail_but_not",
-        name: "Visited Meters MRI Available But Not Uploaded",
-        icon: "fa-cloud-arrow-up", color: "#0f766e", bg: "#f0fdfa",
+        id: "rpt_visited_meter_mri_available",
+        name: "Visited Meter MRI Available (XML Matched & Meter Changed)",
+        icon: "fa-circle-check", color: "#15803d", bg: "#f0fdf4",
         conditions: "",
-        columns: "ZONE, CIRCLE, DIVISION, SUB DIVISION NAME, ACCOUNT NO, CONSUMER TYPE, METER TYPE (MAIN/POLE), CONSUMER-NAME, LOAD IN KW, LAST MONTH METER NO., SITE METER NUMBER, IS MRI AVAILABLE, INVENTIVE VISITED METER MRI AVAILABLE BY MTR NO., MR NAME"
+        columns: "ZONE, CIRCLE, DIVISION, SUB DIVISION NAME, ACCOUNT NO, CONSUMER TYPE, METER TYPE (MAIN/POLE), CONSUMER-NAME, LOAD IN KW, LAST MONTH METER NO., SITE METER NUMBER, METER MAKE, XML KWH, XML KVAH, SITE REMARK, MR NAME"
       },
       {
         id: "rpt_load_survey_comparison",
@@ -3108,7 +3102,9 @@
       var seenNames = new Set();
       var blockedReportNames = [
         "EDC MAINPURI 5 KW & ABOVE UNBILLED MASTER REPORT (V153.0)",
-        "FIELD EXCEPTION & REJECTION (EDC MAINPURI V131.0)"
+        "FIELD EXCEPTION & REJECTION (EDC MAINPURI V131.0)",
+        "MR NAME MISMATCH REPORT",
+        "VISITED METERS MRI AVAILABLE BUT NOT UPLOADED"
       ];
       var stdPalette = [
         { color: "#be185d", sym: "❐" },
@@ -3279,7 +3275,8 @@
 
     function isCurrentSessionAdmin() {
       try {
-        return (localStorage.getItem("NEW_PORTAL_ROLE") || "ADMIN") !== "OPERATOR";
+        var r = String(localStorage.getItem("NEW_PORTAL_ROLE") || "ADMIN").trim().toUpperCase();
+        return r !== "OPERATOR";
       } catch (e) {
         return true;
       }
@@ -3336,7 +3333,8 @@
       if (selectedId === "rpt_all_consumers") {
         if (!isCurrentSessionAdmin()) {
           showToastMsg("Master Data Base केवल Admin के लिए उपलब्ध है।");
-          if (dd) dd.value = "dashboard";
+          var ddEl = document.getElementById("dynamic-report-type-select");
+          if (ddEl) ddEl.value = "dashboard";
           switchWorkspaceView("dashboard", document.getElementById("nav-dashboard"));
           return;
         }
@@ -3352,7 +3350,9 @@
 
       var blockedReportNames = [
         "EDC MAINPURI 5 KW & ABOVE UNBILLED MASTER REPORT (V153.0)",
-        "FIELD EXCEPTION & REJECTION (EDC MAINPURI V131.0)"
+        "FIELD EXCEPTION & REJECTION (EDC MAINPURI V131.0)",
+        "MR NAME MISMATCH REPORT",
+        "VISITED METERS MRI AVAILABLE BUT NOT UPLOADED"
       ];
       var mergedList = codeBuiltinReports.concat(cachedReportsConfig || []).filter(function(r) {
         if (!r || !r.name) return false;
@@ -3483,8 +3483,21 @@
 
       var now = new Date();
       var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var curMonthYearStr = months[now.getMonth()] + "-" + now.getFullYear();
       var bmInput = document.getElementById("filter-billing-month");
-      if (bmInput) bmInput.value = months[now.getMonth()] + "-" + now.getFullYear();
+      if (bmInput) bmInput.value = curMonthYearStr;
+
+      var clearAutofilledSearchBox = function() {
+        var sInp = document.getElementById("live-search-input");
+        if (sInp && (sInp.value === curMonthYearStr || /^[A-Za-z]{3}-\d{4}$/.test(sInp.value.trim()))) {
+          sInp.value = "";
+          var clrBtn = document.getElementById("search-clear-btn");
+          if (clrBtn) clrBtn.style.display = "none";
+        }
+      };
+      clearAutofilledSearchBox();
+      setTimeout(clearAutofilledSearchBox, 150);
+      setTimeout(clearAutofilledSearchBox, 600);
 
       getPortalIndexedDB().then(function(db) {
         var tx = db.transaction("cache_store", "readonly");
@@ -3648,9 +3661,11 @@
           storePortalCache(packet, timeStr);
           try { localStorage.setItem(LAST_SILENT_SYNC_KEY, String(Date.now())); } catch (e) {}
 
+          clearLiveSearchInput();
           buildAllFilterPanels();
           buildPivotRowLabelsPanel();
           renderSidebarAndReportDropdown();
+          applyUserRolePermissions(localStorage.getItem("NEW_PORTAL_ROLE") || "ADMIN");
           refreshActiveView();
 
           var tBox = document.getElementById("update-timestamp-box");
@@ -3772,9 +3787,11 @@
     function captureFilterSelections(typeCode) {
       var map = { zone: "panel-zone", circle: "panel-circle", div: "panel-div", subdiv: "panel-subdiv", type: "panel-type", ctype: "panel-ctype", mr: "panel-mr", grp: "panel-grp", exmain: "panel-exmain", fmain: "panel-fmain", expole: "panel-expole", fpole: "panel-fpole", bstat: "panel-bstat", bdate: "panel-bdate" };
       var panelId = map[typeCode];
-      var inputs = document.querySelectorAll("#" + panelId + ' input:not([id$="-all"])');
+      var inputs = document.querySelectorAll("#" + panelId + ' input[type="checkbox"]:not([id$="-all"])');
       var picked = [];
-      inputs.forEach(function(i) { if (i.checked) picked.push(i.value.toUpperCase()); });
+      inputs.forEach(function(i) {
+        if (i.checked) picked.push(String(i.value || "").replace(/\s+/g, " ").trim().toUpperCase());
+      });
       var isAll = (picked.length === inputs.length);
 
       if (typeCode === "zone") { selectedZones = isAll ? [] : picked; selectedCircles = []; selectedDivisions = []; selectedSubDivisions = []; selectedReaders = []; }
@@ -4075,7 +4092,10 @@
         if (selectedSubDivisions.length > 0 && selectedSubDivisions.indexOf(ix.sd) === -1) continue;
         if (selectedTypes.length > 0 && selectedTypes.indexOf(ix.lmv) === -1) continue;
         if (selectedConsumerTypes.length > 0 && selectedConsumerTypes.indexOf(ix.ct) === -1) continue;
-        if (selectedReaders.length > 0 && selectedReaders.indexOf(ix.mr) === -1) continue;
+        if (selectedReaders.length > 0) {
+          var rowMrNorm = String(ix.mr || u["VISIT LAST MONTH"] || u["MR NAME"] || "").replace(/\s+/g, " ").trim().toUpperCase();
+          if (selectedReaders.indexOf(rowMrNorm) === -1) continue;
+        }
         if (selectedGroups.length > 0 && selectedGroups.indexOf(ix.lg) === -1) continue;
 
         if (selectedExMain.length > 0 && selectedExMain.indexOf(String(u["EXCEPTION TYPE (MAIN METER)"] || u["EXCEPTION TYPE"] || "").trim().toUpperCase()) === -1) continue;
@@ -4104,29 +4124,23 @@
     }
 
     function refreshActiveView() {
+      var fnMap = {
+        "mr_performance": window.renderMrPerformanceTab,
+        "bill_distribution": window.renderBillDistributionReportTab,
+        "visit_report": window.renderVisitReportTab,
+        "pendency_mtr_list": window.renderPendencyMtrListTab,
+        "mr_pendency": window.renderMrWisePendencyTable,
+        "all_type_pendency": window.renderAllTypePendencyTab,
+        "3m_comparison": window.render3MComparisonDashboard,
+        "rejection_analytics": window.renderRejectionAnalyticsView,
+        "unbilled_list": window.renderUnbilledConsumersListTable,
+        "billing_summary_ui": window.renderUiBillingSummaryTable
+      };
       if (!activeReportMeta && !activeAnalyticsMode) {
-        renderUnified360Dashboard();
-      } else if (activeAnalyticsMode === "mr_performance") {
-        renderMrPerformanceTab();
-      } else if (activeAnalyticsMode === "bill_distribution") {
-        renderBillDistributionReportTab();
-      } else if (activeAnalyticsMode === "visit_report") {
-        renderVisitReportTab();
-      } else if (activeAnalyticsMode === "pendency_mtr_list") {
-        renderPendencyMtrListTab();
-      } else if (activeAnalyticsMode === "mr_pendency") {
-        renderMrWisePendencyTable();
-      } else if (activeAnalyticsMode === "all_type_pendency") {
-        renderAllTypePendencyTab();
-      } else if (activeAnalyticsMode === "3m_comparison") {
-        render3MComparisonDashboard();
-      } else if (activeAnalyticsMode === "rejection_analytics") {
-        renderRejectionAnalyticsView();
-      } else if (activeAnalyticsMode === "unbilled_list") {
-        renderUnbilledConsumersListTable();
-      } else if (activeAnalyticsMode === "billing_summary_ui") {
-        renderUiBillingSummaryTable();
-      } else if (activeReportMeta) {
+        if (typeof renderUnified360Dashboard === "function") renderUnified360Dashboard();
+      } else if (activeAnalyticsMode && typeof fnMap[activeAnalyticsMode] === "function") {
+        fnMap[activeAnalyticsMode]();
+      } else if (activeReportMeta && typeof processStandardReportQuery === "function") {
         processStandardReportQuery();
       }
     }
@@ -5073,7 +5087,7 @@
       doc.save(meta.safeFileName + ".pdf");
     }
   </script>
-<script>
+<script type="text/javascript">
     // =========================================================================
     // 8. PENDENCY MTR LIST (SINGLE-COLUMN METER NO. EXCEL + REVISIT FORMAT)
     // =========================================================================
@@ -7222,7 +7236,7 @@
 
           tHtml += "<tr style='background-color:" + ROSE_HEAD + "; font-weight:bold;'><td colspan='2' style='border:1px solid " + BORDER + ";'>Total</td>" + renderWordCells(m.grandTotal, true, ROSE_HEAD) + "</tr></table>";
 
-          var wordDocHtml = "<" + "html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><" + "head><meta charset='utf-8'><style>@page Section1{size:595.3pt 841.9pt;margin:28pt 30pt;}div.Section1{page:Section1;}body{font-family:'Times New Roman',serif;font-size:10.5pt;color:#000;}</style><" + "/head><" + "body><div class='Section1'>" +
+          var wordDocHtml = "\x3Chtml xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>\x3Chead>\x3Cmeta charset='utf-8'>\x3Cstyle>@page Section1{size:595.3pt 841.9pt;margin:28pt 30pt;}div.Section1{page:Section1;}body{font-family:'Times New Roman',serif;font-size:10.5pt;color:#000;}\x3C/style>\x3C/head>\x3Cbody>\x3Cdiv class='Section1'>" +
             "<table width='100%' style='border-bottom:2px solid #cbd5e1; margin-bottom:10px; border-collapse:collapse;'><tr><td width='120' style='background-color:#ea580c; height:24px;'></td><td align='center'><span style='font-size:24pt; font-weight:bold;'>SAI</span><br><span style='font-size:8pt; font-weight:bold; letter-spacing:1px;'>COMPUTERS</span></td><td style='background-color:#eab308; height:24px;'></td></tr></table>" +
             "<table width='100%' style='margin-bottom:8px; font-weight:bold;'><tr><td>Letter No: " + escapeHtml(letterMeta.letterNo) + "</td><td align='right'>Date: " + escapeHtml(dateStr) + "</td></tr></table>" +
             "<p><b>To,</b><br><b>" + escapeHtml(letterCtx.toTitleLine) + "</b><br>" + escapeHtml(letterCtx.toOfficeLine) + "</p>" +
@@ -7235,7 +7249,7 @@
             (letterMeta.signatureDataUrl ? ("<img src='" + letterMeta.signatureDataUrl + "' width='88' height='30'/><br>") : "") +
             "<b>(Authorized Signatory)</b><br><b style='font-size:9pt;'>SAI COMPUTERS LTD</b></td></tr></table>" +
             "<div style='margin-top:24px; font-size:8.5pt; border-top:1px solid #cbd5e1; padding-top:8px;'><b>Copy forwarded for kind information and necessary action to:</b><br>" + letterCtx.ccLines.map(escapeHtml).join("<br>") + "</div>" +
-            "</div><" + "/body><" + "/html>";
+            "\x3C/div>\x3C/body>\x3C/html>";
 
           var blob = new Blob(["\ufeff" + wordDocHtml], { type: "application/msword" });
           var dUrl = URL.createObjectURL(blob);
@@ -8156,6 +8170,55 @@
         var row = baseRows[r];
         var u = row._uMap || row;
 
+        if (activeReportMeta.id === "rpt_visited_meter_mri_available") {
+          var rdgXmlLookup = window.cachedRdgMap || {};
+          var findXmlEntry = function(mCode) {
+            if (!mCode) return null;
+            return rdgXmlLookup[mCode] || rdgXmlLookup[mCode.replace(/^0+/, "")] || null;
+          };
+
+          var loadKwVm = parseFloat(String(u["LOAD IN KW"] || u["LOAD_KW"] || "0").replace(/[^0-9.-]/g, "")) || 0;
+
+          // 1. Main Meter Check: Final Visited Main Meter No != Last Month MM No AND XML Sheet में उपलब्ध हो
+          var lmMainVm = cleanMtrCode(u["LAST MONTH FINAL MM NO."]);
+          var fvMainVm = cleanMtrCode(u["FINAL VISITED MAIN METER NUMBER"] || u["SITE METER NUMBER_APPSHEET"]);
+          if (fvMainVm && fvMainVm !== lmMainVm) {
+            var xmlMainObj = findXmlEntry(fvMainVm);
+            if (xmlMainObj) {
+              clientRenderedRows.push(Object.assign({}, row, {
+                "METER TYPE (MAIN/POLE)": "Main Meter",
+                "LAST MONTH METER NO.": lmMainVm || "-",
+                "SITE METER NUMBER": fvMainVm,
+                "METER MAKE": toProperCase(u["FINAL VISITED MAIN METER MAKE"] || u["SITE METER MAKE_APPSHEET"] || "-"),
+                "XML KWH": xmlMainObj.kwh || "0",
+                "XML KVAH": xmlMainObj.kvah || "0",
+                "SITE REMARK": toProperCase(u["FINAL_MAIN_METER_SITE_REMARK"] || u["SITE REMARK"] || "-"),
+                "MR NAME": toProperCase(u["VISIT LAST MONTH"] || u["MR NAME"] || "-")
+              }));
+            }
+          }
+
+          // 2. Pole Meter Check (>=10 kW): Final Visited Pole Meter No != Last Month PM No AND XML Sheet में उपलब्ध हो
+          var lmPoleVm = cleanMtrCode(u["LAST MONTH FINAL PM NO."]);
+          var fvPoleVm = cleanMtrCode(u["FINAL VISITED POLE METER NO."] || u["APPSHEET VISIT POLE METER NUMBER"]);
+          if (loadKwVm >= 10 && fvPoleVm && fvPoleVm !== lmPoleVm) {
+            var xmlPoleObj = findXmlEntry(fvPoleVm);
+            if (xmlPoleObj) {
+              clientRenderedRows.push(Object.assign({}, row, {
+                "METER TYPE (MAIN/POLE)": "Pole Meter",
+                "LAST MONTH METER NO.": lmPoleVm || "-",
+                "SITE METER NUMBER": fvPoleVm,
+                "METER MAKE": toProperCase(u["FINAL VISITED POLE METER MAKE"] || u["APPSHEET VISIT POLE METER MAKE"] || "-"),
+                "XML KWH": xmlPoleObj.kwh || "0",
+                "XML KVAH": xmlPoleObj.kvah || "0",
+                "SITE REMARK": toProperCase(u["FINAL_POLE_METER_SITE_REMARK"] || u["SITE REMARK (POLE)"] || "-"),
+                "MR NAME": toProperCase(u["VISIT LAST MONTH"] || u["MR NAME"] || "-")
+              }));
+            }
+          }
+          continue;
+        }
+
         if (activeReportMeta.id === "rpt_mri_avail_remark_other") {
           var isAllowedMriOrRtcRemark = function(remVal) {
             var norm = String(remVal || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -8662,7 +8725,8 @@
     }
 
     function applyUserRolePermissions(role) {
-      var isOp = (role === "OPERATOR");
+      var normRole = String(role || localStorage.getItem("NEW_PORTAL_ROLE") || "ADMIN").trim().toUpperCase();
+      var isOp = (normRole === "OPERATOR");
       var av = document.getElementById("topbar-role-avatar");
       var tt = document.getElementById("topbar-role-title");
       if (av) {
@@ -8767,6 +8831,7 @@
     })();
 
     function resetPortalSessionDataForFreshLogin() {
+      clearLiveSearchInput();
       cachedDatabase = [];
       cachedReportsConfig = [];
       window.cachedRdgMap = {};
@@ -9020,13 +9085,31 @@
         loadGroup: getV(["LOAD GROUP (5-10-50)", "LOAD GROUP"], "-"),
         mainMf: getV(["MAIN METER MF", "METER MF"], "1.0000"),
         poleMf: getV(["POLE METER MF (SAI PORTAL)", "POLE METER MF"], "1.0000"),
-        billedMtr: getV(["BILLED METER NUMBER", "MASTER METER NUMBER"], "-"),
+        // Main Meter: Billed / Field (Last Month) / Site (Final Visited)
+        billedMainMtr: getV(["BILLED METER NUMBER", "MASTER METER NUMBER"], "-"),
+        fieldMainMtr: getV(["LAST MONTH FINAL MM NO."], "-"),
+        siteMainMtr: getV(["FINAL VISITED MAIN METER NUMBER", "FINAL VISITED METER NUMBER", "SITE METER NUMBER_APPSHEET"], "-"),
+
+        billedMainMake: toProperCase(getV(["BILLED METER MAKE", "MASTER METER MAKE"], "-")),
+        fieldMainMake: toProperCase(getV(["LAST MONTH FINAL MM MAKE"], "-")),
+        siteMainMake: toProperCase(getV(["FINAL VISITED MAIN METER MAKE", "SITE METER MAKE_APPSHEET"], "-")),
+
         mainMtrNo: mainMtrNo,
         mainMtrMake: toProperCase(getV(["LAST MONTH FINAL MM MAKE", "FINAL VISITED MAIN METER MAKE"], "-")),
         mainEx: toProperCase(getV(["EXCEPTION TYPE (MAIN METER)"], "-")),
         mainRem: toProperCase(mainRem),
         mainMri: isTrueVal(getV(["IS MRI AVAILABLE (MAIN METER)"], "False")) ? "True" : "False",
         mainKwh: getV(["MRI KWH"], mRdg.kwh), mainKvah: getV(["MRI KVAH"], mRdg.kvah), mainKw: getV(["MRI MD KW"], mRdg.kw), mainKva: getV(["MRI MD KVA"], mRdg.kva),
+
+        // Pole Meter: Sai Portal / Field (Last Month) / Site (Final Visited)
+        portalPoleMtr: getV(["SAI PORTAL POLE MTR NO.", "INVENTIVE POLE METER NO.", "INVENTIVE POLE MTR NO."], "-"),
+        fieldPoleMtr: getV(["LAST MONTH FINAL PM NO."], "-"),
+        sitePoleMtr: getV(["FINAL VISITED POLE METER NO.", "APPSHEET VISIT POLE METER NUMBER"], "-"),
+
+        portalPoleMake: toProperCase(getV(["POLE METER MAKE (SAI PORTAL)", "SAI PORTAL POLE MTR MAKE", "INVENTIVE POLE METER MAKE"], "-")),
+        fieldPoleMake: toProperCase(getV(["LAST MONTH FINAL PM MAKE"], "-")),
+        sitePoleMake: toProperCase(getV(["FINAL VISITED POLE METER MAKE", "APPSHEET VISIT POLE METER MAKE"], "-")),
+
         poleMtrNo: poleMtrNo,
         poleMtrMake: toProperCase(getV(["LAST MONTH FINAL PM MAKE", "FINAL VISITED POLE METER MAKE"], "-")),
         poleEx: toProperCase(getV(["EXCEPTION TYPE (POLE METER)"], "-")),
@@ -9065,55 +9148,145 @@
       if (editBtnC360) editBtnC360.style.display = (curRoleC360 === "ADMIN") ? "inline-flex" : "none";
 
       var uRaw = found._uMap || found || {};
-      var curAppMainMtr = String(uRaw["SITE METER NUMBER_APPSHEET"] || "").trim();
-      var curAppMainMake = String(uRaw["SITE METER MAKE_APPSHEET"] || "").trim();
-      var curAppMainRem = String(uRaw["APPSHEET MAIN METER SITE REMARK"] || "").trim();
-      var curAppPoleMtr = String(uRaw["APPSHEET VISIT POLE METER NUMBER"] || "").trim();
-      var curAppPoleMake = String(uRaw["APPSHEET VISIT POLE METER MAKE"] || "").trim();
-      var curAppPoleRem = String(uRaw["APPSHEET POLE METER SITE REMARK"] || "").trim();
-      var curMrAssign = String(uRaw["VISIT LAST MONTH"] || "").trim();
+      var getCleanCellStr = function(k) {
+        var v = uRaw[k] !== undefined ? uRaw[k] : (uRaw[k.toUpperCase().replace(/[^A-Z0-9]/g, "")] || "");
+        var s = String(v || "").trim();
+        return ["-", "NAN", "NULL", "UNDEFINED"].includes(s.toUpperCase()) ? "" : s;
+      };
+
+      // पूरे डेटाबेस से उपलब्ध सभी Meter Make की Unique Proper Case लिस्ट निकालें
+      var makeSet = new Set(["L&T", "Secure", "Genus", "Hpl", "Avon", "LnT", "Elster", "Itron", "Landis+Gyr", "Bentec", "Visiontek", "Capital", "Alliance"]);
+      (cachedDatabase || []).forEach(function(r) {
+        var um = r._uMap || r || {};
+        ["LAST MONTH FINAL MM MAKE", "SITE METER MAKE_APPSHEET", "FINAL VISITED MAIN METER MAKE", "LAST MONTH FINAL PM MAKE", "APPSHEET VISIT POLE METER MAKE", "BILLED METER MAKE"].forEach(function(mkCol) {
+          var mv = String(um[mkCol] || "").trim();
+          if (mv && !["-", "NAN", "NULL", "UNDEFINED", "0"].includes(mv.toUpperCase())) {
+            makeSet.add(toProperCase(mv));
+          }
+        });
+      });
+      var sortedMakesList = Array.from(makeSet).sort();
+
+      var buildMakeDropdownHtml = function(selectId, currentVal) {
+        var curProper = currentVal ? toProperCase(currentVal) : "";
+        var opts = '<option value="">-- Select Make (Unchanged) --</option>';
+        var matched = false;
+        sortedMakesList.forEach(function(mk) {
+          var isSel = (curProper && mk.toUpperCase() === curProper.toUpperCase());
+          if (isSel) matched = true;
+          opts += '<option value="' + escapeHtml(mk) + '"' + (isSel ? ' selected' : '') + '>' + escapeHtml(mk) + '</option>';
+        });
+        if (curProper && !matched) {
+          opts += '<option value="' + escapeHtml(curProper) + '" selected>' + escapeHtml(curProper) + '</option>';
+        }
+        return '<select id="' + selectId + '" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700; background:#ffffff; color:#0f172a;">' + opts + '</select>';
+      };
+
+      var buildBoolTagDropdownHtml = function(selectId, currentVal) {
+        var curUp = String(currentVal || "").trim().toUpperCase();
+        var isT = (curUp === "TRUE" || curUp === "YES" || curUp === "1");
+        var isF = (curUp === "FALSE" || curUp === "NO" || curUp === "0");
+        return '<select id="' + selectId + '" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700; background:#ffffff; color:#0f172a;">' +
+          '<option value="">-- Keep Unchanged --</option>' +
+          '<option value="True"' + (isT ? ' selected' : '') + '>True</option>' +
+          '<option value="False"' + (isF ? ' selected' : '') + '>False</option>' +
+        '</select>';
+      };
+
+      // Calendar Date Input के लिए YYYY-MM-DD में कन्वर्ट करें
+      var toIsoDateInput = function(rawDt) {
+        var pObj = parseSheetVisitDateObj(rawDt);
+        if (!pObj) return "";
+        return pObj.getFullYear() + "-" + String(pObj.getMonth() + 1).padStart(2, "0") + "-" + String(pObj.getDate()).padStart(2, "0");
+      };
+
+      var vLmMmNo = getCleanCellStr("LAST MONTH FINAL MM NO.");
+      var vLmMmMake = getCleanCellStr("LAST MONTH FINAL MM MAKE");
+      var vAppMmNo = getCleanCellStr("SITE METER NUMBER_APPSHEET");
+      var vAppMmMake = getCleanCellStr("SITE METER MAKE_APPSHEET");
+      var vAppVisitDt = toIsoDateInput(getCleanCellStr("APPSHEET VISIT DATE"));
+      var vAppMmRem = toProperCase(getCleanCellStr("APPSHEET MAIN METER SITE REMARK"));
+      var vMriTagMain = getCleanCellStr("MRI AVAILABLE TAG (Manual)");
+
+      var vLmPmNo = getCleanCellStr("LAST MONTH FINAL PM NO.");
+      var vLmPmMake = getCleanCellStr("LAST MONTH FINAL PM MAKE");
+      var vAppPmNo = getCleanCellStr("APPSHEET VISIT POLE METER NUMBER");
+      var vAppPmMake = getCleanCellStr("APPSHEET VISIT POLE METER MAKE");
+      var vAppPmRem = toProperCase(getCleanCellStr("APPSHEET POLE METER SITE REMARK"));
+      var vMriTagPole = getCleanCellStr("MRI AVAILABLE TAG  POLE (Manual)") || getCleanCellStr("MRI AVAILABLE TAG POLE (Manual)");
 
       document.getElementById("c360-modal-body").innerHTML = `
-        <!-- ADMIN QUICK EDIT PANEL (ONLY UPDATES APPSHEET / INPUT CELLS, FORMULAS UNTOUCHED) -->
+        <!-- ADMIN QUICK EDIT PANEL (EXACT SHEET COLUMNS, PROPER CASE, MAKE DROPDOWN & CALENDAR) -->
         <div id="c360-quick-edit-panel" style="display:none; background:#fff7ed; border:1.5px solid #fb923c; border-radius:10px; padding:12px 16px; margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #fed7aa; padding-bottom:6px; margin-bottom:10px;">
-            <span style="font-size:12px; font-weight:800; color:#9a3412;"><i class="fa-solid fa-shield-halved me-1"></i> Admin Direct Cell Edit (VisiT_Data — Only Filled Fields Will Be Updated, Sheet Formulas Safe)</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #fed7aa; padding-bottom:6px; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:12px; font-weight:800; color:#9a3412;"><i class="fa-solid fa-shield-halved me-1"></i> Admin Direct Cell Update (VisiT_Data — जिस कॉलम में मान भरेंगे केवल वही सेव होगा)</span>
             <span id="c360-edit-save-status" style="font-size:11px; font-weight:800; color:#15803d;"></span>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:9px 12px;">
+
+          <div style="font-size:11px; font-weight:800; color:#1d4ed8; margin-bottom:6px;">A. Main Meter Fields</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:8px 12px; margin-bottom:12px;">
             <div>
-              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Main Site Meter No (SITE METER NUMBER_APPSHEET)</label>
-              <input type="text" id="qe-main-mtr" value="${escapeHtml(curAppMainMtr)}" placeholder="Leave blank to keep unchanged" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Last Month Final MM No.</label>
+              <input type="text" id="qe-lm-mm-no" value="${escapeHtml(vLmMmNo)}" placeholder="Enter Meter No." style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
             </div>
             <div>
-              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Main Site Meter Make (SITE METER MAKE_APPSHEET)</label>
-              <input type="text" id="qe-main-make" value="${escapeHtml(curAppMainMake)}" placeholder="Leave blank to keep unchanged" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Last Month Final MM Make</label>
+              ${buildMakeDropdownHtml("qe-lm-mm-make", vLmMmMake)}
             </div>
             <div>
-              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Main Site Remark (APPSHEET MAIN METER SITE REMARK)</label>
-              <input type="text" id="qe-main-rem" value="${escapeHtml(curAppMainRem)}" placeholder="Leave blank to keep unchanged" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Site Meter Number_Appsheet</label>
+              <input type="text" id="qe-app-mm-no" value="${escapeHtml(vAppMmNo)}" placeholder="Enter Site Meter No." style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
             </div>
             <div>
-              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Pole Site Meter No (APPSHEET VISIT POLE METER NUMBER)</label>
-              <input type="text" id="qe-pole-mtr" value="${escapeHtml(curAppPoleMtr)}" placeholder="Leave blank to keep unchanged" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Site Meter Make_Appsheet</label>
+              ${buildMakeDropdownHtml("qe-app-mm-make", vAppMmMake)}
             </div>
             <div>
-              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Pole Site Meter Make (APPSHEET VISIT POLE METER MAKE)</label>
-              <input type="text" id="qe-pole-make" value="${escapeHtml(curAppPoleMake)}" placeholder="Leave blank to keep unchanged" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Appsheet Visit Date (Calendar)</label>
+              <input type="date" id="qe-app-visit-date" value="${escapeHtml(vAppVisitDt)}" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
             </div>
             <div>
-              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Pole Site Remark (APPSHEET POLE METER SITE REMARK)</label>
-              <input type="text" id="qe-pole-rem" value="${escapeHtml(curAppPoleRem)}" placeholder="Leave blank to keep unchanged" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Appsheet Main Meter Site Remark</label>
+              <input type="text" id="qe-app-mm-rem" value="${escapeHtml(vAppMmRem)}" onblur="this.value = toProperCase(this.value)" placeholder="Enter Site Remark" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
             </div>
             <div>
-              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Meter Reader Name (VISIT LAST MONTH)</label>
-              <input type="text" id="qe-mr-name" value="${escapeHtml(curMrAssign)}" placeholder="Leave blank to keep unchanged" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">MRI Available Tag (Manual)</label>
+              ${buildBoolTagDropdownHtml("qe-mri-tag-main", vMriTagMain)}
             </div>
           </div>
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-            <button type="button" onclick="toggleConsumer360QuickEditForm()" class="btn-light-outline" style="height:30px; font-size:11px;">Cancel</button>
-            <button type="button" id="btn-save-c360-quick-edit" onclick="saveConsumer360QuickEditToSheet()" class="btn-orange-search" style="height:30px; font-size:11px;">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Save Selected Cells to Sheet
+
+          <div style="font-size:11px; font-weight:800; color:#6d28d9; margin-bottom:6px; border-top:1px dashed #fed7aa; padding-top:8px;">B. Pole Meter Fields</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:8px 12px;">
+            <div>
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Last Month Final PM No.</label>
+              <input type="text" id="qe-lm-pm-no" value="${escapeHtml(vLmPmNo)}" placeholder="Enter Pole Meter No." style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+            </div>
+            <div>
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Last Month Final PM Make</label>
+              ${buildMakeDropdownHtml("qe-lm-pm-make", vLmPmMake)}
+            </div>
+            <div>
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Appsheet Visit Pole Meter Number</label>
+              <input type="text" id="qe-app-pm-no" value="${escapeHtml(vAppPmNo)}" placeholder="Enter Site Pole Meter No." style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+            </div>
+            <div>
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Appsheet Visit Pole Meter Make</label>
+              ${buildMakeDropdownHtml("qe-app-pm-make", vAppPmMake)}
+            </div>
+            <div>
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">Appsheet Pole Meter Site Remark</label>
+              <input type="text" id="qe-app-pm-rem" value="${escapeHtml(vAppPmRem)}" onblur="this.value = toProperCase(this.value)" placeholder="Enter Pole Site Remark" style="width:100%; height:31px; padding:0 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
+            </div>
+            <div>
+              <label style="font-size:10px; font-weight:800; color:#475569; display:block;">MRI Available Tag Pole (Manual)</label>
+              ${buildBoolTagDropdownHtml("qe-mri-tag-pole", vMriTagPole)}
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px; border-top:1px solid #fed7aa; padding-top:8px;">
+            <button type="button" onclick="toggleConsumer360QuickEditForm()" class="btn-light-outline" style="height:31px; font-size:11px;">Cancel</button>
+            <button type="button" id="btn-save-c360-quick-edit" onclick="saveConsumer360QuickEditToSheet()" class="btn-orange-search" style="height:31px; font-size:11.5px;">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Save Filled Columns to Sheet
             </button>
           </div>
         </div>
@@ -9140,10 +9313,24 @@
         <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin-bottom:12px; overflow-x:auto;">
           <div style="font-size:11.5px; font-weight:800; color:#1d4ed8; border-bottom:1.5px solid #bfdbfe; padding-bottom:4px; margin-bottom:10px;">2. Main Meter vs Pole Meter Comparison</div>
           <table class="data-grid">
-            <thead><tr><th style="text-align:left;">Parameter</th><th>Main Meter</th><th>Pole Meter</th></tr></thead>
+            <thead>
+              <tr>
+                <th style="text-align:left;">Parameter</th>
+                <th>Main Meter (Billed / Field / Site)</th>
+                <th>Pole Meter (Sai Portal / Field / Site)</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><td style="text-align:left; font-weight:700;">Billed / Site Meter No</td><td class="font-mono">${escapeHtml(d.billedMtr)} / ${escapeHtml(d.mainMtrNo)}</td><td class="font-mono">${escapeHtml(d.poleMtrNo)}</td></tr>
-              <tr><td style="text-align:left; font-weight:700;">Meter Make</td><td>${escapeHtml(d.mainMtrMake)}</td><td>${escapeHtml(d.poleMtrMake)}</td></tr>
+              <tr>
+                <td style="text-align:left; font-weight:700;">Meter Number<br><small style="color:#64748b; font-weight:600;">(Billed/Portal | Field | Site)</small></td>
+                <td class="font-mono">${escapeHtml(d.billedMainMtr)} / ${escapeHtml(d.fieldMainMtr)} / <b style="color:#15803d;">${escapeHtml(d.siteMainMtr)}</b></td>
+                <td class="font-mono">${escapeHtml(d.portalPoleMtr)} / ${escapeHtml(d.fieldPoleMtr)} / <b style="color:#6d28d9;">${escapeHtml(d.sitePoleMtr)}</b></td>
+              </tr>
+              <tr>
+                <td style="text-align:left; font-weight:700;">Meter Make<br><small style="color:#64748b; font-weight:600;">(Billed/Portal | Field | Site)</small></td>
+                <td>${escapeHtml(d.billedMainMake)} / ${escapeHtml(d.fieldMainMake)} / <b style="color:#15803d;">${escapeHtml(d.siteMainMake)}</b></td>
+                <td>${escapeHtml(d.portalPoleMake)} / ${escapeHtml(d.fieldPoleMake)} / <b style="color:#6d28d9;">${escapeHtml(d.sitePoleMake)}</b></td>
+              </tr>
               <tr><td style="text-align:left; font-weight:700;">Exception Type</td><td style="color:#dc2626; font-weight:700;">${escapeHtml(d.mainEx)}</td><td style="color:#dc2626; font-weight:700;">${escapeHtml(d.poleEx)}</td></tr>
               <tr><td style="text-align:left; font-weight:700;">Site Remark</td><td>${escapeHtml(d.mainRem)}</td><td>${escapeHtml(d.poleRem)}</td></tr>
               <tr><td style="text-align:left; font-weight:700;">MRI Available</td><td style="font-weight:800;">${escapeHtml(d.mainMri)}</td><td style="font-weight:800;">${escapeHtml(d.poleMri)}</td></tr>
@@ -9189,14 +9376,32 @@
       var acc10 = String(u["ACCOUNT NO"] || u["ACCOUNT ID"] || "").replace(/[^0-9]/g, "").slice(-10);
       if (!acc10) { alert("Valid Account No not found!"); return; }
 
+      // शीट में मौजूद सटीक हेडर नाम खोजने का हेल्पर (स्पेस के अंतर को भी हैंडल करता है)
+      var resolveExactHeaderName = function(targetCol) {
+        if (originalSheetHeadersList && originalSheetHeadersList.length > 0) {
+          var exact = originalSheetHeadersList.find(function(h) { return String(h).trim().toUpperCase() === targetCol.trim().toUpperCase(); });
+          if (exact) return exact;
+          var normTarget = targetCol.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          var normMatch = originalSheetHeadersList.find(function(h) { return String(h).toUpperCase().replace(/[^A-Z0-9]/g, "") === normTarget; });
+          if (normMatch) return normMatch;
+        }
+        return targetCol;
+      };
+
       var fieldMap = [
-        { id: "qe-main-mtr",  col: "SITE METER NUMBER_APPSHEET" },
-        { id: "qe-main-make", col: "SITE METER MAKE_APPSHEET" },
-        { id: "qe-main-rem",  col: "APPSHEET MAIN METER SITE REMARK" },
-        { id: "qe-pole-mtr",  col: "APPSHEET VISIT POLE METER NUMBER" },
-        { id: "qe-pole-make", col: "APPSHEET VISIT POLE METER MAKE" },
-        { id: "qe-pole-rem",  col: "APPSHEET POLE METER SITE REMARK" },
-        { id: "qe-mr-name",   col: "VISIT LAST MONTH" }
+        { id: "qe-lm-mm-no",       col: "LAST MONTH FINAL MM NO.",         type: "UPPER" },
+        { id: "qe-lm-mm-make",     col: "LAST MONTH FINAL MM MAKE",        type: "PROPER" },
+        { id: "qe-app-mm-no",      col: "SITE METER NUMBER_APPSHEET",      type: "UPPER" },
+        { id: "qe-app-mm-make",    col: "SITE METER MAKE_APPSHEET",        type: "PROPER" },
+        { id: "qe-app-visit-date", col: "APPSHEET VISIT DATE",             type: "DATE" },
+        { id: "qe-app-mm-rem",     col: "APPSHEET MAIN METER SITE REMARK", type: "PROPER" },
+        { id: "qe-mri-tag-main",   col: "MRI AVAILABLE TAG (Manual)",      type: "RAW" },
+        { id: "qe-lm-pm-no",       col: "LAST MONTH FINAL PM NO.",         type: "UPPER" },
+        { id: "qe-lm-pm-make",     col: "LAST MONTH FINAL PM MAKE",        type: "PROPER" },
+        { id: "qe-app-pm-no",      col: "APPSHEET VISIT POLE METER NUMBER",type: "UPPER" },
+        { id: "qe-app-pm-make",    col: "APPSHEET VISIT POLE METER MAKE",  type: "PROPER" },
+        { id: "qe-app-pm-rem",     col: "APPSHEET POLE METER SITE REMARK", type: "PROPER" },
+        { id: "qe-mri-tag-pole",   col: "MRI AVAILABLE TAG  POLE (Manual)",type: "RAW" }
       ];
 
       var changes = {};
@@ -9204,11 +9409,24 @@
       fieldMap.forEach(function(item) {
         var inp = document.getElementById(item.id);
         if (!inp) return;
-        var newVal = String(inp.value || "").trim();
-        var oldVal = String(u[item.col] || "").trim();
-        // केवल उन्हीं सेल्स को भेजें जिन्हें बदला गया है (ताकि शीट के बाकी फ़ॉर्मूले या सेल्स बिल्कुल न छिड़ें)
-        if (newVal !== "" && newVal !== oldVal) {
-          changes[item.col] = newVal;
+        var rawVal = String(inp.value || "").trim();
+        if (!rawVal) return; // खाली बॉक्स को बिल्कुल नहीं छेड़ा जाएगा
+
+        var formattedVal = rawVal;
+        if (item.type === "UPPER") {
+          formattedVal = rawVal.toUpperCase();
+        } else if (item.type === "PROPER") {
+          formattedVal = toProperCase(rawVal);
+        } else if (item.type === "DATE") {
+          // YYYY-MM-DD को DD-MM-YYYY में बदलें
+          var parts = rawVal.split("-");
+          if (parts.length === 3) formattedVal = parts[2] + "-" + parts[1] + "-" + parts[0];
+        }
+
+        var exactSheetCol = resolveExactHeaderName(item.col);
+        var oldVal = String(u[exactSheetCol] !== undefined ? u[exactSheetCol] : (u[item.col.toUpperCase()] || "")).trim();
+        if (formattedVal !== oldVal) {
+          changes[exactSheetCol] = formattedVal;
           changedCount++;
         }
       });
@@ -9289,8 +9507,8 @@
           comparisonTable: {
             head: ["Parameter", "Main Meter", "Pole Meter"],
             body: [
-              ["Billed / Site Meter No", d.billedMtr + " / " + d.mainMtrNo, d.poleMtrNo],
-              ["Meter Make", d.mainMtrMake, d.poleMtrMake],
+              ["Meter No (Billed/Portal | Field | Site)", d.billedMainMtr + " / " + d.fieldMainMtr + " / " + d.siteMainMtr, d.portalPoleMtr + " / " + d.fieldPoleMtr + " / " + d.sitePoleMtr],
+              ["Meter Make (Billed/Portal | Field | Site)", d.billedMainMake + " / " + d.fieldMainMake + " / " + d.siteMainMake, d.portalPoleMake + " / " + d.fieldPoleMake + " / " + d.sitePoleMake],
               ["Exception Type", d.mainEx, d.poleEx],
               ["Site Remark", d.mainRem, d.poleRem],
               ["MRI Available", d.mainMri, d.poleMri],
@@ -9442,14 +9660,14 @@
       // Section 2: Main Meter vs Pole Meter Audit Table
       var mtrBody = [
         [
-          { content: "Billed / Site Meter No.", styles: { fontStyle: "bold", halign: "left", fillColor: [248, 250, 252] } },
-          { content: d.billedMtr + "  /  " + d.mainMtrNo, styles: { fontStyle: "bold" } },
-          { content: d.poleMtrNo, styles: { fontStyle: "bold" } }
+          { content: "Meter No (Billed/Portal | Field | Site)", styles: { fontStyle: "bold", halign: "left", fillColor: [248, 250, 252] } },
+          { content: d.billedMainMtr + " / " + d.fieldMainMtr + " / " + d.siteMainMtr, styles: { fontStyle: "bold" } },
+          { content: d.portalPoleMtr + " / " + d.fieldPoleMtr + " / " + d.sitePoleMtr, styles: { fontStyle: "bold" } }
         ],
         [
-          { content: "Meter Make", styles: { fontStyle: "bold", halign: "left", fillColor: [248, 250, 252] } },
-          d.mainMtrMake,
-          d.poleMtrMake
+          { content: "Meter Make (Billed/Portal | Field | Site)", styles: { fontStyle: "bold", halign: "left", fillColor: [248, 250, 252] } },
+          d.billedMainMake + " / " + d.fieldMainMake + " / " + d.siteMainMake,
+          d.portalPoleMake + " / " + d.fieldPoleMake + " / " + d.sitePoleMake
         ],
         [
           { content: "Exception Type", styles: { fontStyle: "bold", halign: "left", fillColor: [248, 250, 252] } },
@@ -9789,17 +10007,16 @@
         matched = mainPendItems.concat(polePendItems);
       }
 
-      // अगर MR Filter लगा है तो सिर्फ MR का नाम + Report Name (बिना Zone/Div जोड़े), वरना Area Scope + Report Name
+      // 1 MR सिलेक्ट होने पर MR का नाम; 1 से ज़्यादा MR होने पर बिना Zone/Circle/Div/MR के सीधे Report Name
       if (selectedReaders.length > 0) {
-        var mrOnlyTitle = (selectedReaders.length === 1)
-          ? toProperCase(selectedReaders[0])
-          : selectedReaders.map(toProperCase).join(" & ");
-        title = mrOnlyTitle + " " + clearReportName;
+        title = toProperCase(selectedReaders[0]) + " " + clearReportName;
+      } else if (selectedReaders.length > 1) {
+        title = clearReportName;
       } else {
         var areaScope = getDynamicActiveScopeName(matched);
         title = (areaScope && areaScope !== "All Scope")
           ? (areaScope + " " + clearReportName)
-          : ("All Meter Readers " + clearReportName);
+          : clearReportName;
       }
 
       var dMode = (key === "MAIN_POLE_MRI_UP_RDG_PEND") ? "MAIN_POLE_RDG" : (key.startsWith("POLE_") ? "POLE" : "MAIN");
@@ -9831,10 +10048,11 @@
         headers.push("Site Remark");
         headers.push("MR Name");
       } else {
-        headers.push(isPole ? "Pole Meter No" : "Main Meter No");
-        headers.push(isPole ? "Pole Site Remark" : "Site Remark");
-        headers.push(isPole ? "Pole MRI Avail" : "MRI Available");
-        if (isSurvey) headers.push(isPole ? "Pole Survey Status" : "Load Survey Status");
+        headers.push(isPole ? "Field Pole Mtr" : "Field Main Mtr");
+        headers.push(isPole ? "Site Pole Mtr" : "Site Main Mtr");
+        headers.push("Site Remark");
+        headers.push("MRI");
+        if (isSurvey) headers.push("Survey");
         headers.push("MR Name");
       }
 
@@ -9851,9 +10069,15 @@
         var load = String(u["LOAD IN KW"] || u["LOAD_KW"] || "0").trim();
         var mr = toProperCase(u["VISIT LAST MONTH"] || u["MR NAME"] || "-");
 
-        var mtrNo = isPole
-          ? (cleanMtrCode(u["LAST MONTH FINAL PM NO."] || u["FINAL VISITED POLE METER NO."] || u["SAI PORTAL POLE MTR NO."]) || "-")
-          : (cleanMtrCode(u["LAST MONTH FINAL MM NO."] || u["FINAL VISITED MAIN METER NUMBER"] || u["BILLED METER NUMBER"]) || "-");
+        var fieldMtrNo = isPole
+          ? (cleanMtrCode(u["LAST MONTH FINAL PM NO."] || u["SAI PORTAL POLE MTR NO."]) || "-")
+          : (cleanMtrCode(u["LAST MONTH FINAL MM NO."] || u["BILLED METER NUMBER"]) || "-");
+
+        var siteMtrNo = isPole
+          ? (cleanMtrCode(u["FINAL VISITED POLE METER NO."] || u["APPSHEET VISIT POLE METER NUMBER"]) || "-")
+          : (cleanMtrCode(u["FINAL VISITED MAIN METER NUMBER"] || u["SITE METER NUMBER_APPSHEET"] || u["SITE METER NO."]) || "-");
+
+        var mtrNo = (siteMtrNo !== "-") ? siteMtrNo : fieldMtrNo;
 
         var siteRem = isPole
           ? toProperCase(u["FINAL_POLE_METER_SITE_REMARK"] || u["SITE REMARK (POLE)"] || u["EXCEPTION TYPE (POLE METER)"] || "-")
@@ -9870,9 +10094,7 @@
         var oldMtr = isPole
           ? (cleanMtrCode(u["LAST MONTH FINAL PM NO."] || u["SAI PORTAL POLE MTR NO."]) || "-")
           : (cleanMtrCode(u["BILLED METER NUMBER"] || u["LAST MONTH FINAL MM NO."]) || "-");
-        var siteMtr = isPole
-          ? (cleanMtrCode(u["FINAL VISITED POLE METER NO."]) || "-")
-          : (cleanMtrCode(u["FINAL VISITED MAIN METER NUMBER"] || u["SITE METER NO."]) || "-");
+        var siteMtr = siteMtrNo;
 
         var cells = [String(idx + 1)];
         if (isMainPoleRdg || isMrPerfDetail) cells.push(rowScope);
@@ -9893,7 +10115,7 @@
         } else if (isMismatch) {
           cells.push(oldMtr, siteMtr, siteRem, mr);
         } else {
-          cells.push(mtrNo, siteRem, mriAvail);
+          cells.push(fieldMtrNo, siteMtrNo, siteRem, mriAvail);
           if (isSurvey) cells.push(survStatus);
           cells.push(mr);
         }
@@ -10057,8 +10279,8 @@
 
       var compactRows = schema.rows.map(function(item) {
         return item.cells.map(function(val, idx) {
-          if (idx === nameIdx) return compactShortText(val, 24);
-          if (idx === addrIdx) return compactShortText(val, 30);
+          if (idx === nameIdx) return compactShortText(val, 42);
+          if (idx === addrIdx) return compactShortText(val, 52);
           return val;
         });
       });
@@ -10090,24 +10312,25 @@
 
       var colStyles = {};
       schema.headers.forEach(function(h, idx) {
-        if (h === "Sr.") colStyles[idx] = { cellWidth: 24, halign: "center" };
-        else if (h === "Division") colStyles[idx] = { cellWidth: 64, halign: "center" };
-        else if (h === "Account ID") colStyles[idx] = { cellWidth: 64, halign: "center", fontStyle: "bold" };
-        else if (h === "ST / LMV") colStyles[idx] = { cellWidth: 40, halign: "center" };
-        else if (h === "Consumer Name") colStyles[idx] = { cellWidth: 92, halign: "left" };
-        else if (h === "Address") colStyles[idx] = { cellWidth: schema.isSurvey ? 112 : 132, halign: "left" };
-        else if (h === "Load (kW)") colStyles[idx] = { cellWidth: 38, halign: "center" };
-        else if (h.includes("Meter No") || h.includes("Mtr")) colStyles[idx] = { cellWidth: 64, halign: "center", fontStyle: "bold" };
-        else if (h.includes("MRI")) colStyles[idx] = { cellWidth: 40, halign: "center", fontStyle: "bold" };
-        else if (h.includes("Survey")) colStyles[idx] = { cellWidth: 50, halign: "center", fontStyle: "bold" };
-        else if (h === "MR Name") colStyles[idx] = { cellWidth: 66, halign: "center" };
+        if (h === "Sr.") colStyles[idx] = { cellWidth: 22, halign: "center" };
+        else if (h === "Division") colStyles[idx] = { cellWidth: 56, halign: "center" };
+        else if (h === "Account ID") colStyles[idx] = { cellWidth: 58, halign: "center", fontStyle: "bold" };
+        else if (h === "ST / LMV") colStyles[idx] = { cellWidth: 36, halign: "center" };
+        else if (h === "Consumer Name") colStyles[idx] = { cellWidth: 112, halign: "left" };
+        else if (h === "Address") colStyles[idx] = { cellWidth: schema.isSurvey ? 136 : 154, halign: "left" };
+        else if (h === "Load (kW)") colStyles[idx] = { cellWidth: 34, halign: "center" };
+        else if (h.includes("Meter No") || h.includes("Mtr")) colStyles[idx] = { cellWidth: 56, halign: "center", fontStyle: "bold" };
+        else if (h.includes("Remark")) colStyles[idx] = { cellWidth: 58, halign: "center" };
+        else if (h.includes("MRI")) colStyles[idx] = { cellWidth: 28, halign: "center", fontStyle: "bold" };
+        else if (h.includes("Survey")) colStyles[idx] = { cellWidth: 44, halign: "center", fontStyle: "bold" };
+        else if (h === "MR Name") colStyles[idx] = { cellWidth: 58, halign: "center" };
         else colStyles[idx] = { halign: "center" };
       });
 
       var compactBody = schema.rows.map(function(item) {
         return item.cells.map(function(val, idx) {
-          if (idx === nameIdx) return compactShortText(val, 24);
-          if (idx === addrIdx) return compactShortText(val, 30);
+          if (idx === nameIdx) return compactShortText(val, 36);
+          if (idx === addrIdx) return compactShortText(val, 46);
           return val;
         });
       });
@@ -12345,9 +12568,7 @@
       if (fromVal && toVal) {
         dtStr = (fromVal === toVal) ? (" Date " + fromVal.split("-").reverse().join("-")) : (" From " + fromVal.split("-").reverse().join("-") + " To " + toVal.split("-").reverse().join("-"));
       }
-      var mrActor = (selectedReaders.length === 1)
-        ? toProperCase(selectedReaders[0])
-        : (selectedReaders.length > 1 ? selectedReaders.map(toProperCase).join(" & ") : "");
+      var mrActor = (selectedReaders.length > 0) ? toProperCase(selectedReaders[0]) : "";
       return (mrActor ? (mrActor + " ") : "") + scLabel + " Visit Report" + dtStr;
     }
 
@@ -13951,15 +14172,24 @@
       var ext = document.getElementById("external-app-view-zone");
       ext.style.display = "flex";
       ext.style.flexDirection = "column";
-      ext.innerHTML =
-        '<div style="background:#0f172a; color:#ffffff; padding:6px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; border-bottom:1.5px solid #ea580c;">' +
-          '<div style="display:flex; align-items:center; gap:8px; min-width:0;">' +
-            '<span style="background:#ea580c; color:#ffffff; padding:2px 8px; border-radius:5px; font-size:10.5px; font-weight:900; letter-spacing:0.7px;">MDM</span>' +
-            '<span style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(toProperCase(title)) + '</span>' +
-          '</div>' +
-          '<span style="font-size:10px; color:#86efac; font-weight:700; white-space:nowrap;">● Keep-Alive ON</span>' +
+      ext.innerHTML = "";
+
+      var hdrBar = document.createElement("div");
+      hdrBar.style.cssText = "background:#0f172a; color:#ffffff; padding:6px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; border-bottom:1.5px solid #ea580c;";
+      hdrBar.innerHTML =
+        '<div style="display:flex; align-items:center; gap:8px; min-width:0;">' +
+          '<span style="background:#ea580c; color:#ffffff; padding:2px 8px; border-radius:5px; font-size:10.5px; font-weight:900; letter-spacing:0.7px;">MDM</span>' +
+          '<span style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(toProperCase(title)) + '</span>' +
         '</div>' +
-        '<iframe src="' + escapeHtml(url) + '" allow="wake-lock; autoplay" style="width:100%; flex:1; border:none;"><' + '/iframe>';
+        '<span style="font-size:10px; color:#86efac; font-weight:700; white-space:nowrap;">● Keep-Alive ON</span>';
+
+      var ifr = document.createElement("iframe");
+      ifr.src = url;
+      ifr.setAttribute("allow", "wake-lock; autoplay");
+      ifr.style.cssText = "width:100%; flex:1; border:none;";
+
+      ext.appendChild(hdrBar);
+      ext.appendChild(ifr);
 
       showToastMsg("MDM Module Active • Screen Keep-Alive ON");
     }
@@ -13977,86 +14207,57 @@
     fetchExternalAppsFromServer();
 
     // =========================================================================
-    // 18. PWA INSTALLABLE APP ENGINE (GITHUB PAGES / HTTPS READY)
+    // 18. PWA INSTALLABLE APP ENGINE (REAL WEBAPK — NO CHROME BADGE ON ICON)
     // =========================================================================
     var deferredPwaPrompt = null;
 
+    function isRunningAsInstalledApp() {
+      return window.matchMedia("(display-mode: standalone)").matches ||
+             window.navigator.standalone === true ||
+             document.referrer.includes("android-app://");
+    }
+
+    function updatePwaInstallButtonVisibility() {
+      var btn = document.getElementById("btn-pwa-install");
+      if (!btn) return;
+      if (isRunningAsInstalledApp() || localStorage.getItem("SAI_PORTAL_INSTALLED") === "true") {
+        btn.style.display = "none";
+      } else if (deferredPwaPrompt) {
+        btn.style.display = "inline-flex";
+      }
+    }
+
     function setupDynamicPwaSupport() {
-      try {
-        var iconCanvas = document.createElement("canvas");
-        iconCanvas.width = 512;
-        iconCanvas.height = 512;
-        var ctx = iconCanvas.getContext("2d");
-
-        ctx.fillStyle = "#081833";
-        ctx.fillRect(0, 0, 512, 512);
-        ctx.beginPath();
-        ctx.arc(256, 256, 210, 0, Math.PI * 2);
-        ctx.fillStyle = "#facc15";
-        ctx.fill();
-        ctx.lineWidth = 14;
-        ctx.strokeStyle = "#ea580c";
-        ctx.stroke();
-
-        ctx.fillStyle = "#081833";
-        ctx.font = "900 118px Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("SAI", 256, 225);
-
-        ctx.font = "800 54px Arial, sans-serif";
-        ctx.fillStyle = "#c2410c";
-        ctx.fillText("DVVNL", 256, 320);
-
-        var iconDataUrl = iconCanvas.toDataURL("image/png");
-        var manifestObj = {
-          name: "Sai Computers Ltd - DVVNL Portal",
-          short_name: "Sai DVVNL",
-          start_url: "./",
-          scope: "./",
-          display: "standalone",
-          background_color: "#ffffff",
-          theme_color: "#ea580c",
-          icons: [
-            { src: iconDataUrl, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-            { src: iconDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-          ]
-        };
-
-        var mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-        var mLink = document.createElement("link");
-        mLink.rel = "manifest";
-        mLink.href = URL.createObjectURL(mBlob);
-        document.head.appendChild(mLink);
-
-        if ("serviceWorker" in navigator && window.location.protocol === "https:") {
-          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function() {});
-        }
-      } catch (e) {}
+      updatePwaInstallButtonVisibility();
+      if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+          .then(function() { updatePwaInstallButtonVisibility(); })
+          .catch(function() {});
+      }
     }
 
     window.addEventListener("beforeinstallprompt", function(e) {
       e.preventDefault();
       deferredPwaPrompt = e;
-      var btn = document.getElementById("btn-pwa-install");
-      if (btn) btn.style.display = "inline-flex";
+      try { localStorage.removeItem("SAI_PORTAL_INSTALLED"); } catch (err) {}
+      updatePwaInstallButtonVisibility();
     });
 
     window.addEventListener("appinstalled", function() {
       deferredPwaPrompt = null;
+      try { localStorage.setItem("SAI_PORTAL_INSTALLED", "true"); } catch (err) {}
       var btn = document.getElementById("btn-pwa-install");
       if (btn) btn.style.display = "none";
-      showToastMsg("MDM Portal Home Screen par Install ho gaya hai.");
+      showToastMsg("App successfully install ho gaya hai!");
     });
 
     function triggerPwaInstallPrompt() {
-      var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      if (isStandalone) {
-        showToastMsg("MDM App pehle se hi Standalone mode mein chal raha hai.");
+      if (isRunningAsInstalledApp()) {
+        updatePwaInstallButtonVisibility();
         return;
       }
       if (!deferredPwaPrompt) {
-        showToastMsg("Direct install prompt abhi uplabdh nahi hai; Chrome ke ⋮ menu se 'Install app' ya 'Add to Home screen' chunein.");
+        showToastMsg("Chrome ke ⋮ menu par jakar 'Install app' par click karein.");
         return;
       }
       var promptEvt = deferredPwaPrompt;
@@ -14064,13 +14265,14 @@
       promptEvt.prompt();
       promptEvt.userChoice.then(function(choice) {
         if (choice && choice.outcome === "accepted") {
-          showToastMsg("Install request sweekar ki gayi; Home Screen check karein.");
+          try { localStorage.setItem("SAI_PORTAL_INSTALLED", "true"); } catch (err) {}
+          var btn = document.getElementById("btn-pwa-install");
+          if (btn) btn.style.display = "none";
+          showToastMsg("App install ho raha hai, Home Screen check karein.");
         } else {
-          showToastMsg("Install cancel kiya gaya. Zaroorat ho to Chrome ke ⋮ menu se install karein.");
+          deferredPwaPrompt = promptEvt;
         }
-      }).catch(function() {
-        showToastMsg("Chrome ke ⋮ menu se 'Install app' ya 'Add to Home screen' chunein.");
-      });
+      }).catch(function() {});
     }
 
     // =========================================================================
