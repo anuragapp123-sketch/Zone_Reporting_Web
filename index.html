@@ -11007,7 +11007,7 @@
         return rowArr;
       };
 
-      var buildEntityTableBody = function(ent, ov) {
+      var buildEntityTableBody = function(ent, ov, pageKey) {
         applyOverridesToEntity(ent, ov);
         var body = [];
         var ng50 = ent.groups["Non Govt"]["50 KW & ABOVE"];
@@ -11028,7 +11028,16 @@
         var t5 = sumBuckets(ng5, g5);
         var gTotal = sumBuckets(ngTot, gTot);
 
-        var circleCell = { content: ent.label, rowSpan: 15, styles: { fontStyle: "bold", valign: "middle", halign: "center", fillColor: [248, 250, 252], fontSize: 8.5 } };
+        var leftBlockLabel = toProperCase(ent.label).replace(/-/g, " ").replace(/\s*Zone$/i, "").trim();
+        if (effectiveLevel === "DIVISION" && pageKey === "CIRCLE_SUMMARY") {
+          var allCirChkLeft = document.querySelectorAll('#panel-circle input[type="checkbox"]:not([id$="-all"])');
+          var isAllCirLeft = (selectedCircles.length === 0 || (allCirChkLeft.length > 0 && selectedCircles.length >= allCirChkLeft.length));
+          var scLeft = (!isAllCirLeft && selectedCircles.length === 1)
+            ? toProperCase(selectedCircles[0]).replace(/-/g, " ").replace(/\s*Circle$/i, "").trim()
+            : "";
+          leftBlockLabel = scLeft || "EDC Mainpuri";
+        }
+        var circleCell = { content: leftBlockLabel, rowSpan: 15, styles: { fontStyle: "bold", valign: "middle", halign: "center", fillColor: [248, 250, 252], fontSize: 8.5 } };
         var nonGovtCell = { content: "Non\nGovt", rowSpan: 5, styles: { fontStyle: "bold", valign: "middle", halign: "center", fillColor: [255, 255, 255], fontSize: 8 } };
         var govtCell = { content: "Govt", rowSpan: 5, styles: { fontStyle: "bold", valign: "middle", halign: "center", fillColor: [255, 255, 255], fontSize: 8 } };
         var totalTypeCell = { content: "Total", rowSpan: 5, styles: { fontStyle: "bold", valign: "middle", halign: "center", fillColor: [255, 255, 255], fontSize: 8 } };
@@ -11065,7 +11074,18 @@
 
       var entityKeys = Object.keys(entityMap).sort();
       var pagesList = entityKeys.map(function(k) { return { key: k, ent: entityMap[k], ov: overrides[k] }; });
-      if (entityKeys.length > 1) {
+
+      if (effectiveLevel === "DIVISION") {
+        // सबसे पहले Circle Summary पेज (पहले नंबर पर), उसके बाद सभी Divisions के पेज
+        var circleSummaryEntity = JSON.parse(JSON.stringify(grandEntity));
+        var allCirChkTop = document.querySelectorAll('#panel-circle input[type="checkbox"]:not([id$="-all"])');
+        var isAllCirTop = (selectedCircles.length === 0 || (allCirChkTop.length > 0 && selectedCircles.length >= allCirChkTop.length));
+        var scTop = (!isAllCirTop && selectedCircles.length === 1)
+          ? toProperCase(selectedCircles[0]).replace(/-/g, " ").trim()
+          : "EDC Mainpuri";
+        circleSummaryEntity.label = scTop;
+        pagesList.unshift({ key: "CIRCLE_SUMMARY", ent: circleSummaryEntity, ov: null });
+      } else if (entityKeys.length > 1) {
         if (effectiveLevel === "CIRCLE") {
           pagesList.unshift({ key: "GRAND_TOTAL", ent: grandEntity, ov: null });
         } else {
@@ -11081,8 +11101,9 @@
 
       var verticalCols = visCols.map(function(c) { return c.pdfLabel; });
 
+      var firstColHeadText = effectiveLevel === "DIVISION" ? "Division" : (effectiveLevel === "CIRCLE" ? "Circle" : "Zone");
       var hRow0 = [
-        { content: toProperCase(effectiveLevel), rowSpan: 2, styles: { fillColor: [226, 232, 240], textColor: [15, 23, 42] } },
+        { content: firstColHeadText, rowSpan: 2, styles: { fillColor: [226, 232, 240], textColor: [15, 23, 42] } },
         { content: "Consumer\nType", rowSpan: 2, styles: { fillColor: [226, 232, 240], textColor: [15, 23, 42] } },
         { content: "Load Group", rowSpan: 2, styles: { fillColor: [226, 232, 240], textColor: [15, 23, 42] } }
       ];
@@ -11117,12 +11138,37 @@
       pagesList.forEach(function(pg, pIdx) {
         if (pIdx > 0) doc.addPage();
 
-        var cleanEntName = toProperCase(pg.ent.label);
-        var lvlSuffix = toProperCase(effectiveLevel);
-        var entLabelTitle = (pg.key === "GRAND_TOTAL")
-          ? cleanEntName
-          : (cleanEntName.toUpperCase().endsWith(lvlSuffix.toUpperCase()) ? cleanEntName : (cleanEntName + " " + lvlSuffix));
-        var entTitle = entLabelTitle + " 5 KW And Above Billing With Field Progressive Summary (Govt & Non Govt Consumers) " + dateOnly;
+        var cleanEntName = toProperCase(pg.ent.label).replace(/-/g, " ").trim();
+        var allCircleInputs = document.querySelectorAll('#panel-circle input[type="checkbox"]:not([id$="-all"])');
+        var isAllCirclesSelected = (selectedCircles.length === 0 || (allCircleInputs.length > 0 && selectedCircles.length >= allCircleInputs.length));
+        var singleCircleTitle = (!isAllCirclesSelected && selectedCircles.length === 1)
+          ? toProperCase(selectedCircles[0]).replace(/-/g, " ").trim()
+          : "";
+
+        var entTitle = "";
+        if (effectiveLevel === "ZONE") {
+          var zBase = cleanEntName.replace(/\s*Zone$/i, "").trim();
+          entTitle = (zBase || "Firozabad") + " Zone Wise 5 kW & Above Billing Progressive Summary " + dateOnly;
+        } else if (effectiveLevel === "CIRCLE") {
+          if (pg.key === "GRAND_TOTAL") {
+            entTitle = (singleCircleTitle ? (singleCircleTitle + " Circle Wise") : "All Circles Wise") + " 5 kW & Above Billing Progressive Summary " + dateOnly;
+          } else {
+            var cClean = cleanEntName.replace(/\s*Circle$/i, "").trim();
+            entTitle = (cClean || singleCircleTitle || "All Circles") + " Circle Wise 5 kW & Above Billing Progressive Summary " + dateOnly;
+          }
+        } else {
+          if (pg.key === "CIRCLE_SUMMARY") {
+            var cSumName = (singleCircleTitle || cleanEntName || "EDC Mainpuri").replace(/\s*Circle$/i, "").trim();
+            entTitle = cSumName + " Circle 5 kW & Above Billing Progressive Summary " + dateOnly;
+          } else {
+            var divPrefix = singleCircleTitle
+              ? (singleCircleTitle.replace(/\s*Circle$/i, "").trim() + " Circle Div Wise")
+              : ((selectedDivisions && selectedDivisions.length === 1)
+                ? (toProperCase(selectedDivisions[0]).replace(/-/g, " ").trim() + " Div Wise")
+                : "All Divisions Wise");
+            entTitle = divPrefix + " 5 kW & Above Billing Progressive Summary " + dateOnly;
+          }
+        }
 
         // Top Rectangular Header Box: SAI Logo (Left) + Report Name (Center) + DVVNL Logo (Right)
         doc.setFillColor(248, 250, 252);
@@ -11148,7 +11194,7 @@
         doc.setTextColor(71, 85, 105);
         doc.text("Dakshinanchal Vidyut Vitran Nigam Limited (DVVNL)  |  Sai Computers Ltd.", pageWidth / 2 + 8, 36, { align: "center" });
 
-        var bodyData = buildEntityTableBody(pg.ent, pg.ov);
+        var bodyData = buildEntityTableBody(pg.ent, pg.ov, pg.key);
 
         doc.autoTable({
           head: headRows,
@@ -11288,8 +11334,33 @@
         doc.text("Page " + (pIdx + 1) + " of " + pagesList.length, pageWidth - 10, pageHeight - 7, { align: "right" });
       });
 
-      var scopeLbl = getDynamicActiveScopeName(rows);
-      var fileName = (scopeLbl + " All Circles 5 kW & Above Billing Progressive Summary " + dateOnly).replace(/[^a-zA-Z0-9 &-]/g, " ").replace(/\s+/g, " ").trim();
+      var allCirChk = document.querySelectorAll('#panel-circle input[type="checkbox"]:not([id$="-all"])');
+      var isAllCir = (selectedCircles.length === 0 || (allCirChk.length > 0 && selectedCircles.length >= allCirChk.length));
+      var scSingle = (!isAllCir && selectedCircles.length === 1) ? toProperCase(selectedCircles[0]).replace(/-/g, " ").trim() : "";
+
+      var lastTitleUsed = "";
+      if (effectiveLevel === "CIRCLE") {
+        if (pagesList.length === 1 && pagesList[0].key !== "GRAND_TOTAL") {
+          var cPage = toProperCase(pagesList[0].ent.label).replace(/-/g, " ").replace(/\s*Circle$/i, "").trim();
+          lastTitleUsed = (cPage || scSingle || "All Circles") + " Circle Wise 5 kW & Above Billing Progressive Summary " + dateOnly;
+        } else {
+          lastTitleUsed = (scSingle ? (scSingle.replace(/\s*Circle$/i, "").trim() + " Circle Wise") : "All Circles Wise") + " 5 kW & Above Billing Progressive Summary " + dateOnly;
+        }
+      } else if (effectiveLevel === "DIVISION") {
+        var dPref = scSingle
+          ? (scSingle.replace(/\s*Circle$/i, "").trim() + " Circle Div Wise")
+          : ((selectedDivisions && selectedDivisions.length === 1)
+            ? (toProperCase(selectedDivisions[0]).replace(/-/g, " ").trim() + " Div Wise")
+            : "All Divisions Wise");
+        lastTitleUsed = dPref + " 5 kW & Above Billing Progressive Summary " + dateOnly;
+      } else {
+        var zBaseFinal = (pagesList.length === 1 && pagesList[0].key !== "GRAND_TOTAL")
+          ? toProperCase(pagesList[0].ent.label).replace(/-/g, " ").replace(/\s*Zone$/i, "").trim()
+          : getDynamicActiveScopeName(rows).replace(/\s*Zone$/i, "").trim();
+        lastTitleUsed = (zBaseFinal || "Firozabad") + " Zone Wise 5 kW & Above Billing Progressive Summary " + dateOnly;
+      }
+
+      var fileName = lastTitleUsed.replace(/[^a-zA-Z0-9 &-]/g, " ").replace(/\s+/g, " ").trim();
       doc.save(fileName + ".pdf");
       closeBulletinConfigModal();
     }
