@@ -289,6 +289,78 @@
       flex: 1;
     }
 
+    /* Tree-Line Expandable Reports Sub-Menu (Image 2 Style) */
+    .sidebar-reports-tree {
+      display: none;
+      position: relative;
+      margin: 2px 0 6px 19px;
+      padding-left: 16px;
+      border-left: 1.8px solid #60a5fa;
+    }
+    .sidebar-reports-tree.open {
+      display: block;
+    }
+    .sidebar-tree-item {
+      position: relative;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 11.8px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sidebar-tree-item::before {
+      content: "";
+      position: absolute;
+      left: -17.5px;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      margin-top: -12px;
+      border-left: 1.8px solid #60a5fa;
+      border-bottom: 1.8px solid #60a5fa;
+      border-bottom-left-radius: 6px;
+      pointer-events: none;
+    }
+    .sidebar-tree-item::after {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      margin-top: -2.5px;
+      border-radius: 50%;
+      background: #60a5fa;
+      pointer-events: none;
+    }
+    .sidebar-tree-item:hover {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .sidebar-tree-item.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    .sidebar-tree-item.active::after {
+      background: #1d4ed8;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+    }
+    body.dark-mode .sidebar-tree-item:hover,
+    body.dark-mode .sidebar-tree-item.active {
+      background: #1e293b;
+      color: #60a5fa;
+    }
+
     .sidebar-footer {
       padding: 10px 14px;
       border-top: 1px solid var(--border-color);
@@ -1000,10 +1072,12 @@
         <i class="fa-solid fa-calendar-check" style="color:#0284c7;"></i>
         <span class="nav-item-text">Visit Report</span>
       </button>
-      <button type="button" class="nav-menu-item" id="nav-reports-focus" onclick="focusReportTypeDropdown(this)">
-        <i class="fa-solid fa-file-lines"></i>
+      <button type="button" class="nav-menu-item" id="nav-reports-focus" onclick="toggleSidebarReportsTree(this)">
+        <i class="fa-solid fa-clipboard-list" style="color:#1d4ed8;"></i>
         <span class="nav-item-text">Reports</span>
+        <i class="fa-solid fa-chevron-down" id="reports-tree-chevron" style="font-size:10px; width:auto; transition:transform 0.2s;"></i>
       </button>
+      <div class="sidebar-reports-tree open" id="sidebar-reports-tree-list"></div>
 
       <div class="sidebar-section-label">Tools & Utilities</div>
       <button type="button" class="nav-menu-item" onclick="openSmartMeterSyncModal()">
@@ -1093,6 +1167,9 @@
       </span>
       <button type="button" class="icon-circle-btn" onclick="handleManualRefreshClick(event)" title="Refresh Fresh Data">
         <i class="fa-solid fa-rotate"></i>
+      </button>
+      <button type="button" class="icon-circle-btn" onclick="toggleVoiceMuteMode()" title="Voice Alert Mute / Unmute">
+        <i class="fa-solid fa-volume-high" id="voice-mute-icon"></i>
       </button>
       <button type="button" class="icon-circle-btn" onclick="toggleDarkModeTheme()" title="Theme Toggle">
         <i class="fa-solid fa-moon" id="dark-mode-icon"></i>
@@ -3013,30 +3090,32 @@
     // =========================================================================
     // 4. REPORTS REGISTRY & VIEW SWITCHER (ALL ANALYTICS REPORTS INTEGRATED)
     // =========================================================================
+    // Exact Desired Order (1 to 15 from Image 1)
     var mergedAnalyticsReports = [
-      { id: "an_mr_performance", name: "MR Performance (5-9.99 kW & 10 kW Above)", mode: "mr_performance", icon: "fa-user-check", color: "#059669", bg: "#ecfdf5" },
-      { id: "an_bill_distribution", name: "Bill Distribution Report (Delivered & Undelivered)", mode: "bill_distribution", icon: "fa-truck-fast", color: "#0f766e", bg: "#f0fdfa" },
-      { id: "an_visit_report", name: "Visit Report (Date Range • Main & Pole)", mode: "visit_report", icon: "fa-calendar-check", color: "#0284c7", bg: "#f0f9ff" },
       { id: "an_billing_summary", name: "Billing Summary (5 kW & Above Progressive)", mode: "billing_summary_ui", icon: "fa-file-shield", color: "#0d9488", bg: "#f0fdfa" },
       { id: "an_mr_pendency", name: "Meter Readers Wise Pendency Summary", mode: "mr_pendency", icon: "fa-user-clock", color: "#059669", bg: "#ecfdf5" },
-      { id: "an_pendency_mtr_list", name: "Pendency Meter List (MRI / Survey / RevisiT)", mode: "pendency_mtr_list", icon: "fa-gauge-high", color: "#0284c7", bg: "#f0f9ff" },
-      { id: "an_all_type_pendency", name: "All Type Pendency (MR Wise Main & Pole)", mode: "all_type_pendency", icon: "fa-list-check", color: "#be123c", bg: "#fff1f2" },
-      { id: "an_3m_comparison", name: "3-Month MRI vs Non-MRI Comparison Summary", mode: "3m_comparison", icon: "fa-chart-line", color: "#d97706", bg: "#fffbeb" },
+      { id: "an_mr_performance", name: "MR Performance (5-9.99 kW & 10 kW Above)", mode: "mr_performance", icon: "fa-user-check", color: "#059669", bg: "#ecfdf5" },
+      { id: "an_visit_report", name: "Visit Report (Date Range • Main & Pole)", mode: "visit_report", icon: "fa-calendar-check", color: "#0284c7", bg: "#f0f9ff" },
       { id: "an_main_pole_site_remark", name: "Main Pole Site Remark", mode: "rejection_analytics", subMode: "main_pole_site_remark", icon: "fa-clipboard-list", color: "#1d4ed8", bg: "#eff6ff" },
+      { id: "an_bill_distribution", name: "Bill Distribution Report (Delivered & Undelivered)", mode: "bill_distribution", icon: "fa-truck-fast", color: "#0f766e", bg: "#f0fdfa" },
+      { id: "an_all_type_pendency", name: "All Type Pendency (MR Wise Main & Pole)", mode: "all_type_pendency", icon: "fa-list-check", color: "#be123c", bg: "#fff1f2" },
       { id: "an_total_exception", name: "Total Exception & Rejection (Main & Pole Combined)", mode: "rejection_analytics", subMode: "total_exception", icon: "fa-layer-group", color: "#4338ca", bg: "#eef2ff" },
-      { id: "an_mri_rejection", name: "Rejection After MRI (All Main Meters)", mode: "rejection_analytics", subMode: "all", icon: "fa-circle-xmark", color: "#dc2626", bg: "#fef2f2" },
       { id: "an_non_mri_main", name: "Non-MRI Field Exceptions (Main Meter)", mode: "rejection_analytics", subMode: "non_mri_main", icon: "fa-bolt-lightning", color: "#ea580c", bg: "#fff7ed" },
+      { id: "an_mri_rejection", name: "Rejection After MRI (All Main Meters)", mode: "rejection_analytics", subMode: "all", icon: "fa-circle-xmark", color: "#dc2626", bg: "#fef2f2" },
       { id: "an_non_mri_pole", name: "Non-MRI / Rejection (Pole Meter >=10 kW)", mode: "rejection_analytics", subMode: "non_mri_pole", icon: "fa-tower-cell", color: "#7c3aed", bg: "#f5f3ff" },
+      { id: "an_3m_comparison", name: "3-Month MRI vs Non-MRI Comparison Summary", mode: "3m_comparison", icon: "fa-chart-line", color: "#d97706", bg: "#fffbeb" },
+      { id: "an_pendency_mtr_list", name: "Pendency Meter List (MRI / Survey / RevisiT)", mode: "pendency_mtr_list", icon: "fa-gauge-high", color: "#0284c7", bg: "#f0f9ff" },
       { id: "an_unbilled_list", name: "Unbilled Consumers List & MIS Summary (5 kW & Above)", mode: "unbilled_list", icon: "fa-file-circle-xmark", color: "#0f766e", bg: "#f0fdfa" }
     ];
 
+    // Exact Desired Order (16 to 22 from Image 1)
     var codeBuiltinReports = [
       {
-        id: "rpt_duplicate_meter_conflict",
-        name: "Duplicate Meter Serial & Account Conflict",
-        icon: "fa-clone", color: "#be185d", bg: "#fdf2f8",
+        id: "rpt_non_mri_3months",
+        name: "Non MRI Last 3 Months",
+        icon: "fa-calendar-xmark", color: "#b91c1c", bg: "#fef2f2",
         conditions: "",
-        columns: "Conflict Type, Meter No., Meter Scope, Account No, Consumer Name, Division, Sub Division Name, Address, Load In kW, Exception Type, Site Remark, Billing Status"
+        columns: "METER TYPE, ZONE, CIRCLE, DIVISION, SUB DIVISION NAME, ACCOUNT NO, CONSUMER-NAME, LOAD IN KW, BILLED METER NUMBER, CURRENT MONTH METER NO., CURRENT MONTH REMARK, CURRENT MRI AVAILABLE, LAST MONTH REMARK, LAST MONTH MRI AVAILABLE, LAST 2 MONTH REMARK, LAST 2 MONTH MRI AVAILABLE, MR NAME"
       },
       {
         id: "rpt_main_pend_pole_no",
@@ -3051,14 +3130,6 @@
         icon: "fa-tower-cell", color: "#6d28d9", bg: "#f5f3ff",
         conditions: "",
         columns: "ZONE, CIRCLE, DIVISION, ACCOUNT NO, CONSUMER-NAME, ADDRESS, LOAD IN KW, LAST MONTH FINAL PM NO., LAST MONTH FINAL PM MAKE, EXCEPTION TYPE (POLE METER), FINAL_POLE_METER_SITE_REMARK, IS MRI AVAILABLE (POLE METER), MR NAME"
-      },
-      
-      {
-        id: "rpt_non_mri_3months",
-        name: "Non MRI Last 3 Months",
-        icon: "fa-calendar-xmark", color: "#b91c1c", bg: "#fef2f2",
-        conditions: "",
-        columns: "METER TYPE, ZONE, CIRCLE, DIVISION, SUB DIVISION NAME, ACCOUNT NO, CONSUMER-NAME, LOAD IN KW, BILLED METER NUMBER, CURRENT MONTH METER NO., CURRENT MONTH REMARK, CURRENT MRI AVAILABLE, LAST MONTH REMARK, LAST MONTH MRI AVAILABLE, LAST 2 MONTH REMARK, LAST 2 MONTH MRI AVAILABLE, MR NAME"
       },
       {
         id: "rpt_mri_avail_remark_other",
@@ -3080,6 +3151,13 @@
         icon: "fa-chart-column", color: "#4338ca", bg: "#eef2ff",
         conditions: "",
         columns: "Report Month Year, METER SCOPE, ZONE, CIRCLE, DIVISION, SUB DIVISION NAME, ACCOUNT NO, CONSUMER-NAME, LOAD IN KW, METER NO., CURRENT MRI, CURRENT LOAD SURVEY, LAST MONTH MRI, LAST MONTH LOAD SURVEY, LAST 2 MONTH MRI, LAST 2 MONTH LOAD SURVEY, REMARK, MR NAME"
+      },
+      {
+        id: "rpt_duplicate_meter_conflict",
+        name: "Duplicate Meter Serial & Account Conflict",
+        icon: "fa-clone", color: "#be185d", bg: "#fdf2f8",
+        conditions: "",
+        columns: "Conflict Type, Meter No., Meter Scope, Account No, Consumer Name, Division, Sub Division Name, Address, Load In kW, Exception Type, Site Remark, Billing Status"
       }
     ];
 
@@ -3094,11 +3172,15 @@
       `;
 
       var iconSymMap = {
+        "fa-user-check": "✔",
+        "fa-truck-fast": "⛟",
+        "fa-calendar-check": "◫",
         "fa-file-shield": "▣",
         "fa-user-clock": "◷",
         "fa-gauge-high": "◎",
         "fa-list-check": "☑",
         "fa-chart-line": "◔",
+        "fa-clipboard-list": "☰",
         "fa-layer-group": "❖",
         "fa-circle-xmark": "⊗",
         "fa-bolt-lightning": "⚡",
@@ -3111,7 +3193,8 @@
         "fa-user-xmark": "⚿",
         "fa-comment-dots": "✉",
         "fa-cloud-arrow-up": "⇧",
-        "fa-chart-column": "▮"
+        "fa-chart-column": "▮",
+        "fa-circle-check": "◉"
       };
 
       // Add Analytics, Pendency, Unbilled & Letter Reports Group
@@ -3181,6 +3264,51 @@
       });
       dd.appendChild(grpStd);
       dd.value = curVal;
+
+      // Left Sidebar Tree-Line Sub-Menu (Image 2 Style)
+      var treeBox = document.getElementById("sidebar-reports-tree-list");
+      if (treeBox) {
+        var allOrderedItems = [];
+        mergedAnalyticsReports.forEach(function(ar) {
+          allOrderedItems.push({ id: ar.id, name: ar.name });
+        });
+        var seenTree = new Set();
+        codeBuiltinReports.concat(cachedReportsConfig || []).filter(function(r) {
+          if (!r || !r.name) return false;
+          var normName = String(r.name).toUpperCase().replace(/\s+/g, " ").trim();
+          return blockedReportNames.indexOf(normName) === -1;
+        }).forEach(function(r, idx) {
+          if (!r.id) r.id = "rpt_sheet_" + idx;
+          var norm = String(r.name).toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (!seenTree.has(norm)) {
+            seenTree.add(norm);
+            allOrderedItems.push({ id: r.id, name: toProperCase(r.name) });
+          }
+        });
+
+        treeBox.innerHTML = allOrderedItems.map(function(item) {
+          var isAct = (curVal === item.id) ? " active" : "";
+          return '<button type="button" class="sidebar-tree-item' + isAct + '" data-rpt-id="' + escapeHtml(item.id) + '" onclick="selectReportFromSidebarTree(\'' + escapeHtml(item.id) + '\', this)" title="' + escapeHtml(item.name) + '">' +
+            '<span class="nav-item-text">' + escapeHtml(item.name) + '</span>' +
+          '</button>';
+        }).join("");
+      }
+    }
+
+    function toggleSidebarReportsTree(btnElem) {
+      var tree = document.getElementById("sidebar-reports-tree-list");
+      var chev = document.getElementById("reports-tree-chevron");
+      if (!tree) return;
+      var isOpen = tree.classList.toggle("open");
+      if (chev) chev.style.transform = isOpen ? "rotate(0deg)" : "rotate(-90deg)";
+    }
+
+    function selectReportFromSidebarTree(rptId, treeBtnElem) {
+      document.querySelectorAll(".sidebar-tree-item").forEach(function(b) { b.classList.remove("active"); });
+      if (treeBtnElem) treeBtnElem.classList.add("active");
+      var dd = document.getElementById("dynamic-report-type-select");
+      if (dd) dd.value = rptId;
+      handleReportTypeDropdownChange(rptId);
     }
 
     function hideAllWorkspaceViews() {
@@ -3656,23 +3784,52 @@
       var bar = document.getElementById("top-sync-bar");
       var txt = document.getElementById("sync-text");
       var pbar = document.getElementById("sync-slim-progress");
-      appendSyncLog("New Data Fetch From Server (" + (isSilent ? "Silent" : "Manual") + ")...", "INFO");
+      var fetchStartMs = Date.now();
+      var elapsedTimer = null;
 
-      if (showProgressBar && !isSilent && bar) {
-        bar.style.display = "flex";
-        if (txt) txt.innerText = "New Data Fetch From Server...";
-        if (pbar) pbar.style.width = "30%";
+      var setFetchStep = function(pct, msg, level) {
+        if (txt) txt.innerText = msg;
+        if (pbar) pbar.style.width = pct + "%";
+        appendSyncLog(msg, level || "INFO");
+      };
+
+      if (showProgressBar && !isSilent) {
+        openSyncLogModal();
+        if (bar) bar.style.display = "flex";
       }
 
+      setFetchStep(10, "[STEP 1/6] Google Sheets Server se connection banaya ja raha hai (" + (isSilent ? "Background" : "Live Fetch") + ")...", "INFO");
+
+      if (showProgressBar && !isSilent) {
+        elapsedTimer = setInterval(function() {
+          var sec = ((Date.now() - fetchStartMs) / 1000).toFixed(1);
+          if (txt) txt.innerText = "[STEP 2/6] VisiT_Data & RDG Packet download ho raha hai... (" + sec + "s)";
+        }, 500);
+      }
+
+      setFetchStep(25, "[STEP 2/6] VisiT_Data, RDG & Billing_Code ka data server se fetch ho raha hai...", "INFO");
+
       fetch(APPS_SCRIPT_WEBAPP_URL + "?action=getInitialData&_t=" + Date.now(), { redirect: "follow", cache: "no-store" })
-        .then(function(res) { return res.json(); })
-        .then(function(packet) {
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status + " Server Error");
+          return res.text();
+        })
+        .then(function(rawText) {
+          if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+          var sizeKb = (rawText.length / 1024).toFixed(1);
+          var dlSec = ((Date.now() - fetchStartMs) / 1000).toFixed(2);
+          setFetchStep(50, "[STEP 3/6] Data Packet Download Poora (" + sizeKb + " KB in " + dlSec + "s). JSON parse ho raha hai...", "OK");
+
+          var packet = JSON.parse(rawText);
           if (!packet || packet.error) throw new Error(packet ? packet.error : "Empty server response");
 
-          if (pbar) pbar.style.width = "75%";
           originalSheetHeadersList = (packet.allSheetHeaders && packet.allSheetHeaders.length > 0) ? packet.allSheetHeaders : (packet.headers || []);
           cachedReportsConfig = packet.reports || [];
           window.cachedRdgMap = packet.rdgMap || {};
+
+          var rdgCount = Object.keys(window.cachedRdgMap).length;
+          var totalIncoming = (packet.rows && packet.rows.length) ? packet.rows.length : 0;
+          setFetchStep(68, "[STEP 4/6] " + totalIncoming + " Consumers (" + originalSheetHeadersList.length + " Columns) aur " + rdgCount + " RDG entries ko fast-index kiya ja raha hai...", "INFO");
 
           if (packet.rows && packet.headers) {
             var hdrs = packet.headers;
@@ -3716,6 +3873,8 @@
             cachedDatabase = packet.rawDatabase || [];
           }
 
+          setFetchStep(85, "[STEP 5/6] Local Offline Cache (IndexedDB) mein data surakshit save kiya ja raha hai...", "INFO");
+
           var now = new Date();
           var dPad = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getFullYear()).slice(-2);
           var timeStr = dPad + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -3738,14 +3897,21 @@
           var srcBadge = document.getElementById("data-source-badge");
           if (srcBadge) srcBadge.innerText = "LIVE (" + cachedDatabase.length + " ROWS)";
 
-          if (pbar) pbar.style.width = "100%";
-          if (txt) txt.innerText = "Sync Completed (" + cachedDatabase.length + " Consumers Loaded)";
-          appendSyncLog("Sync Completed: " + cachedDatabase.length + " consumer rows indexed.", "OK");
-          setTimeout(function() { if (bar) bar.style.display = "none"; }, 2000);
+          var totalTimeSec = ((Date.now() - fetchStartMs) / 1000).toFixed(2);
+          setFetchStep(100, "[STEP 6/6 COMPLETED] Total " + cachedDatabase.length + " Consumers & Filters Ready (" + totalTimeSec + "s)!", "OK");
+          if (!isSilent) {
+            announceAndShowSuccessPopup(
+              "Data Sync Completed!",
+              cachedDatabase.length + " Consumers ka fresh data " + totalTimeSec + "s mein load ho gaya hai.",
+              "डेटा सिंक सफलतापूर्वक पूरा हो गया है। कुल " + cachedDatabase.length + " उपभोक्ताओं का डेटा लोड हो चुका है।"
+            );
+          }
+          setTimeout(function() { if (bar) bar.style.display = "none"; }, 2500);
         })
         .catch(function(err) {
+          if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
           if (txt) txt.innerText = "Sync Failed: " + err.message;
-          appendSyncLog("Sync Failed: " + err.message, "ERR");
+          appendSyncLog("[ERROR] Data Fetch Failed: " + err.message, "ERR");
           setTimeout(function() { if (bar) bar.style.display = "none"; }, 4000);
         });
     }
@@ -9753,6 +9919,76 @@
       setTimeout(function() { t.style.display = "none"; }, 2200);
     }
 
+    function isVoiceAlertMuted() {
+      try { return localStorage.getItem("NEW_PORTAL_VOICE_MUTED") === "true"; } catch (e) { return false; }
+    }
+
+    function updateVoiceMuteIconUi() {
+      var ic = document.getElementById("voice-mute-icon");
+      if (!ic) return;
+      var muted = isVoiceAlertMuted();
+      ic.className = muted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+      ic.style.color = muted ? "#dc2626" : "";
+    }
+
+    function toggleVoiceMuteMode() {
+      var nextMuted = !isVoiceAlertMuted();
+      try { localStorage.setItem("NEW_PORTAL_VOICE_MUTED", nextMuted ? "true" : "false"); } catch (e) {}
+      if (nextMuted && "speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      updateVoiceMuteIconUi();
+      showToastMsg(nextMuted ? "🔇 Voice Alerts Muted (Only Popup will show)" : "🔊 Voice Alerts Unmuted");
+    }
+
+    setTimeout(updateVoiceMuteIconUi, 200);
+
+    function announceAndShowSuccessPopup(titleText, detailText, voiceMsg) {
+      // 1. Hindi Voice Announcement (Sirf tab bolega jab Mute OFF ho)
+      try {
+        if (!isVoiceAlertMuted() && "speechSynthesis" in window && voiceMsg) {
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(voiceMsg);
+          var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          var hindiVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf("hi") === 0; });
+          if (hindiVoice) {
+            utter.voice = hindiVoice;
+            utter.lang = hindiVoice.lang;
+          } else {
+            utter.lang = "hi-IN";
+          }
+          utter.rate = 1.0;
+          utter.pitch = 1.05;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+
+      // 2. Visual Green Success Popup Card
+      var pop = document.getElementById("global-success-celebrate-popup");
+      if (!pop) {
+        pop = document.createElement("div");
+        pop.id = "global-success-celebrate-popup";
+        pop.style.cssText = "position:fixed; top:22px; right:22px; z-index:99999999; background:#ffffff; border:2px solid #16a34a; border-left:7px solid #16a34a; border-radius:12px; padding:14px 18px; box-shadow:0 16px 40px rgba(15,23,42,0.28); max-width:360px; display:flex; align-items:flex-start; gap:12px; font-family:var(--font-sans);";
+        document.body.appendChild(pop);
+      }
+
+      pop.innerHTML =
+        '<div style="width:36px; height:36px; border-radius:50%; background:#dcfce7; color:#15803d; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">' +
+          '<i class="fa-solid fa-circle-check"></i>' +
+        '</div>' +
+        '<div style="flex:1; min-width:0;">' +
+          '<div style="font-size:13.5px; font-weight:800; color:#14532d; margin-bottom:3px;">' + escapeHtml(titleText || "Success!") + '</div>' +
+          '<div style="font-size:11.5px; font-weight:600; color:#334155; line-height:1.35;">' + escapeHtml(detailText || "") + '</div>' +
+        '</div>' +
+        '<button type="button" onclick="this.parentElement.style.display=\'none\'" style="background:none; border:none; color:#64748b; font-size:18px; line-height:1; cursor:pointer; padding:0;">&times;</button>';
+
+      pop.style.display = "flex";
+      clearTimeout(window._successPopTimer);
+      window._successPopTimer = setTimeout(function() {
+        if (pop) pop.style.display = "none";
+      }, 4500);
+    }
+
     // =========================================================================
     // 15. CONSUMER 360° SEARCH, DOSSIER MODAL & PDF/EXCEL EXPORT
     // =========================================================================
@@ -12388,12 +12624,26 @@
       reader.onload = function(ev) {
         var wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
         var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false });
-        var accKey = Object.keys(rows[0])[0];
-        var updates = rows.map(function(r) {
-          var acc = String(r[accKey] || "").replace(/[^0-9]/g, "").slice(-10);
+        var cols = Object.keys(rows[0]);
+        var accKey = cols.find(function(k) {
+          var nk = k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          return nk.includes("ACCOUNT") || nk.includes("ACCTID") || nk.includes("CONSUMERNO");
+        }) || cols[0];
+
+        var updates = [];
+        rows.forEach(function(r) {
+          var digits = String(r[accKey] || "").replace(/_P$/i, "").replace(/[^0-9]/g, "");
+          if (digits.length < 6) return;
+          var acc = ("0000000000" + digits).slice(-10);
           var chg = {};
-          Object.keys(r).forEach(function(k) { if (k !== accKey) chg[k] = String(r[k] || "").trim(); });
-          return { accountNo: acc, changes: chg };
+          cols.forEach(function(k) {
+            if (k !== accKey && r[k] !== undefined && String(r[k]).trim() !== "") {
+              chg[k] = String(r[k]).trim();
+            }
+          });
+          if (Object.keys(chg).length > 0) {
+            updates.push({ accountNo: acc, changes: chg });
+          }
         });
         var payload = { action: "bulkUpdateColumns", targetSheetName: "VisiT_Data", updates: updates };
         if (!navigator.onLine) {
@@ -12437,8 +12687,9 @@
       }
 
       var files = Array.from(fInp.files);
+      var filteredPool = getFilteredBaseRows(); // Upar Global Filter (Circle, Division, etc.) ke hisab se filtered rows
       var dbByAcc = {};
-      (cachedDatabase || []).forEach(function(r) {
+      (filteredPool || []).forEach(function(r) {
         var u = r._uMap || r;
         var a10 = String(u["ACCOUNT NO"] || u["ACCOUNT ID"] || "").replace(/[^0-9]/g, "").slice(-10);
         if (a10) dbByAcc[a10] = r;
@@ -12547,16 +12798,9 @@
             seenAccs.add(rawA);
 
             var dbRow = dbByAcc[rawA];
-            var accFormatted = rawA.padStart(10, "0") + (isPoleList ? "_P" : "");
+            if (!dbRow) return; // केवल डेटाबेस (Mainpuri / Firozabad) में मैच होने वाले उपभोक्ता ही शामिल होंगे
 
-            if (!dbRow) {
-              aoa.push([
-                sr++, pkt.fileName, "-", "-", "-",
-                accFormatted, "Not Found in Master", "-",
-                "-", "-", "-", "Account Not Matched", "-"
-              ]);
-              return;
-            }
+            var accFormatted = rawA.padStart(10, "0") + (isPoleList ? "_P" : "");
 
             var u = dbRow._uMap || dbRow;
             var zone = toProperCase(u["ZONE"] || "-");
@@ -12625,7 +12869,8 @@
         var dataRows = aoa.slice(1);
         if (tbody) {
           if (dataRows.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="15" style="padding:20px; color:#dc2626;">No valid account numbers found in uploaded file(s).</td></tr>';
+            var activeScope = getDynamicActiveScopeName(filteredPool);
+            tbody.innerHTML = '<tr><td colspan="15" style="padding:20px; color:#dc2626;">Uploaded file mein se koi bhi account selected filter (' + escapeHtml(activeScope) + ') se match nahi hua.</td></tr>';
           } else {
             tbody.innerHTML = dataRows.map(function(rowArr) {
               return "<tr>" + rowArr.map(function(cell, cIdx) {
@@ -12647,7 +12892,14 @@
     function downloadPendencyPreviewExcel() {
       var aoa = window.cachedPendencyPreviewAoa || [];
       if (aoa.length <= 1) { alert("No preview data available to export!"); return; }
-      exportAoaToUniversalExcel(aoa, window.cachedPendencyPreviewTitle || "Pendency Remark Extracted", "Pendency_Result", "EA580C");
+      var filteredPool = getFilteredBaseRows();
+      var baseTitle = window.cachedPendencyPreviewTitle || "Pendency Remark Extracted";
+      var meta = buildDynamicReportTitle(baseTitle, filteredPool);
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      applyUniversalExcelStyle(ws, "EA580C");
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Pendency_Result");
+      XLSX.writeFile(wb, meta.safeFileName + ".xlsx", { compression: true });
     }
 
     function downloadPendencyPreviewPDF() {
@@ -12655,8 +12907,9 @@
       var jsPDFObj = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : null;
       if (!jsPDFObj || aoa.length <= 1) { alert("No preview data available to export!"); return; }
 
+      var filteredPool = getFilteredBaseRows();
       var title = window.cachedPendencyPreviewTitle || "Pendency Remark Extracted";
-      var meta = buildDynamicReportTitle(title);
+      var meta = buildDynamicReportTitle(title, filteredPool);
       var doc = new jsPDFObj("l", "pt", "a4");
       var usableWidth = doc.internal.pageSize.getWidth() - 28;
 
@@ -12671,7 +12924,7 @@
         headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold" }
       });
 
-      applyUniversalDvvnlPdfHeaderFooter(doc, title, aoa.length - 1);
+      applyUniversalDvvnlPdfHeaderFooter(doc, title, aoa.length - 1, filteredPool);
       doc.save(meta.safeFileName + ".pdf");
     }
 
@@ -12694,12 +12947,38 @@
         return;
       }
 
+      var normalizeAcc10 = function(rawVal) {
+        var digits = String(rawVal || "").replace(/_P$/i, "").replace(/[^0-9]/g, "");
+        if (!digits) return "";
+        return ("0000000000" + digits).slice(-10);
+      };
+
       var readRows = function(file) {
         return new Promise(function(resolve) {
           var rd = new FileReader();
           rd.onload = function(ev) {
             var wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
-            resolve(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false }));
+            var ws = wb.Sheets[wb.SheetNames[0]];
+            var rawAoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+            var hdrIdx = 0;
+            var tokens = ["ACCOUNT", "ACCTID", "CONSUMERNO", "KNO", "SCNO"];
+            for (var r = 0; r < Math.min(rawAoa.length, 15); r++) {
+              var hasMatch = (rawAoa[r] || []).some(function(cell) {
+                var norm = String(cell || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+                return tokens.some(function(t) { return norm.indexOf(t) !== -1; });
+              });
+              if (hasMatch) { hdrIdx = r; break; }
+            }
+            var hRow = (rawAoa[hdrIdx] || []).map(function(h, i) { return String(h || "").trim() || ("COL_" + (i + 1)); });
+            var objs = [];
+            for (var d = hdrIdx + 1; d < rawAoa.length; d++) {
+              var rowArr = rawAoa[d] || [];
+              if (!rowArr.some(function(v) { return String(v || "").trim() !== ""; })) continue;
+              var obj = {};
+              hRow.forEach(function(colName, cIdx) { obj[colName] = String(rowArr[cIdx] || "").trim(); });
+              objs.push(obj);
+            }
+            resolve(objs);
           };
           rd.readAsArrayBuffer(file);
         });
@@ -12717,7 +12996,7 @@
         var findAccCol = function(cols) {
           return cols.find(function(k) {
             var nk = k.toUpperCase().replace(/[^A-Z0-9]/g, "");
-            return nk.includes("ACCOUNT") || nk.includes("ACCTID") || nk.includes("CONSUMERNO");
+            return nk.includes("ACCOUNT") || nk.includes("ACCTID") || nk.includes("CONSUMERNO") || nk.includes("KNO");
           }) || cols[0];
         };
         var pKey = findAccCol(pKeys);
@@ -12725,17 +13004,22 @@
 
         var sMap = {};
         sRows.forEach(function(sr) {
-          var k10 = String(sr[sKey] || "").replace(/[^0-9]/g, "").slice(-10);
+          var k10 = normalizeAcc10(sr[sKey]);
           if (k10) sMap[k10] = sr;
         });
 
-        var head = ["Sr. No."].concat(pKeys).concat(["Match Status"]).concat(sKeys);
+        var pKeysUpper = new Set(pKeys.map(function(k) { return k.toUpperCase(); }));
+        var sDisplayKeys = sKeys.map(function(k) {
+          return pKeysUpper.has(k.toUpperCase()) ? (k + " (File 2)") : k;
+        });
+
+        var head = ["Sr. No."].concat(pKeys).concat(["Match Status"]).concat(sDisplayKeys);
         var aoa = [head];
         var matchedCount = 0;
 
         pRows.forEach(function(pr, idx) {
-          var k10 = String(pr[pKey] || "").replace(/[^0-9]/g, "").slice(-10);
-          var m = sMap[k10];
+          var k10 = normalizeAcc10(pr[pKey]);
+          var m = k10 ? sMap[k10] : null;
           if (m) matchedCount++;
           var rowVals = [idx + 1].concat(pKeys.map(function(c) { return pr[c]; }));
           rowVals.push(m ? "Matched" : "Not Matched");
@@ -12811,19 +13095,87 @@
     function processNewConsumerUpload() {
       var fInp = document.getElementById("newConsumerFileInput");
       var st = document.getElementById("new-consumer-status-msg");
+      var btn = document.getElementById("btn-process-new-consumer");
       if (!fInp || !fInp.files || !fInp.files[0]) { alert("Select file!"); return; }
+
       var reader = new FileReader();
+      if (btn) btn.disabled = true;
+      if (st) { st.style.color = "#0284c7"; st.innerText = "Excel file read ho rahi hai..."; }
+
       reader.onload = function(ev) {
         var wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
         var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false });
-        var k0 = Object.keys(rows[0])[0];
-        var accs = rows.map(function(r) { return String(r[k0] || "").replace(/[^0-9]/g, "").slice(-10); }).filter(Boolean);
+        if (!rows || rows.length === 0) {
+          if (btn) btn.disabled = false;
+          if (st) { st.style.color = "#dc2626"; st.innerText = "Excel file khali hai!"; }
+          return;
+        }
+
+        var cols = Object.keys(rows[0]);
+        var accCol = cols.find(function(k) {
+          var nk = k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          return nk.includes("ACCOUNT") || nk.includes("ACCTID") || nk.includes("CONSUMERNO") || nk === "KNO";
+        }) || cols[0];
+
+        var rawAccList = [];
+        rows.forEach(function(r) {
+          var val = String(r[accCol] || "").trim();
+          if (val !== "") rawAccList.push(val);
+        });
+
+        if (rawAccList.length === 0) {
+          if (btn) btn.disabled = false;
+          if (st) { st.style.color = "#dc2626"; st.innerText = "Excel mein koi Account ID nahi mili!"; }
+          return;
+        }
+
+        if (st) st.innerText = rawAccList.length + " rows ko trim & 10-digit check karke VisiT_Data se match kiya ja raha hai...";
+
         fetch(APPS_SCRIPT_WEBAPP_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "addNewConsumersToMaster", accounts: accs })
-        }).then(function(res) { return res.json(); }).then(function(res) {
-          st.innerText = res.success ? ("Added: " + res.addedCount + ", Duplicates: " + res.duplicateCount) : ("Error: " + res.error);
+          body: JSON.stringify({ action: "addNewConsumersToMaster", accounts: rawAccList })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(res) {
+          if (btn) btn.disabled = false;
+          if (res && res.success) {
+            st.style.color = "#15803d";
+            st.innerText = "Done! Added: " + res.addedCount + " | Already Exists: " + res.duplicateCount + " (Log Excel Downloaded)";
+            announceAndShowSuccessPopup(
+              "New Consumers Processed!",
+              "Added: " + res.addedCount + " | Duplicate Skipped: " + res.duplicateCount,
+              res.addedCount + " नए उपभोक्ता सफलतापूर्वक जोड़ दिए गए हैं।"
+            );
+
+            if (Array.isArray(res.logs) && res.logs.length > 0) {
+              var logAoa = [["Sr. No.", "Uploaded Value", "10-Digit Account No", "Status", "Remark", "VisiT_Data Row", "Consumers Create Date"]];
+              res.logs.forEach(function(lg, idx) {
+                logAoa.push([
+                  idx + 1,
+                  lg.rawInput || "-",
+                  lg.accountNo || "-",
+                  lg.status || "-",
+                  lg.remark || "-",
+                  lg.sheetRow || "-",
+                  lg.createDate || "-"
+                ]);
+              });
+              exportAoaToUniversalExcel(logAoa, "New Consumers Add Log", "Add_Consumer_Log", "0F172A");
+            }
+
+            if (res.addedCount > 0) {
+              setTimeout(function() { loadCoreDatabasePacket(true, false); }, 1000);
+            }
+          } else {
+            st.style.color = "#dc2626";
+            st.innerText = "Error: " + (res ? res.error : "Upload Failed");
+          }
+        })
+        .catch(function(err) {
+          if (btn) btn.disabled = false;
+          st.style.color = "#dc2626";
+          st.innerText = "Network Error: " + err.message;
         });
       };
       reader.readAsArrayBuffer(fInp.files[0]);
@@ -15282,13 +15634,76 @@
       showToastMsg("MDM Module Active • Screen Keep-Alive ON");
     }
 
-    function triggerMonthlyRolloverProcess(e) {
+    async function triggerMonthlyRolloverProcess(e) {
       if (e) e.stopPropagation();
-      var code = prompt("Type RESET to confirm Monthly Cycle Rollover:");
-      if (code === "RESET") {
-        fetch(APPS_SCRIPT_WEBAPP_URL + "?action=executeRolloverStep1&_t=" + Date.now())
-          .then(function(r) { return r.json(); })
-          .then(function(res) { alert(res.success ? "Rollover Completed!" : "Error: " + res.error); });
+      var code = prompt("Type RESET to confirm Full Monthly Cycle Rollover (Pehle VisiT_Data Shift/Clear, phir 9 Upload Sheets Clear):");
+      if (code !== "RESET") return;
+
+      var bar = document.getElementById("top-sync-bar");
+      var txt = document.getElementById("sync-text");
+      var pbar = document.getElementById("sync-slim-progress");
+
+      openSyncLogModal();
+      if (bar) bar.style.display = "flex";
+      if (pbar) pbar.style.width = "5%";
+
+      var updateLiveStep = function(pct, msg, level) {
+        if (txt) txt.innerText = msg;
+        if (pbar) pbar.style.width = pct + "%";
+        appendSyncLog(msg, level || "INFO");
+      };
+
+      try {
+        // STEP 1: Pehle VisiT_Data mein 3-Month Shifting aur 19 AppSheet Columns Clear
+        updateLiveStep(15, "[STEP 1/10] VisiT_Data Sheet par Lock lagaya ja raha hai aur 3-Month Columns (Main & Pole) Shift ho rahe hain...", "INFO");
+        var res1 = await fetch(APPS_SCRIPT_WEBAPP_URL + "?action=executeRolloverStep1&_t=" + Date.now(), { cache: "no-store" }).then(function(r) { return r.json(); });
+
+        if (!res1 || !res1.success) {
+          updateLiveStep(100, "[STOPPED] VisiT_Data Shift/Clear fail hone ke karan process rok diya gaya (Upload sheets safe hain): " + (res1 ? res1.error : "Unknown Error"), "ERR");
+          return;
+        }
+
+        updateLiveStep(35, "[STEP 1 DONE] VisiT_Data mein " + (res1.rowsShifted || 0) + " rows ka 3-Month Shift & 19 Columns Clear 100% poora hua.", "OK");
+
+        // STEP 2: VisiT_Data poora hone ke baad hi ek-ek karke 9 Upload Sheets Clear hongi
+        var uploadSheetsQueue = [
+          "BILLED_LIST_UPLOAD",
+          "XML & Reads Sheet Upload",
+          "Load Survay Sheet Upload",
+          "Infinite_Rejection_List_Upload",
+          "Isspl VisiT-Upload (Main_Mtr)",
+          "Isspl VisiT-Upload (Pole_Mtr)",
+          "BILL DIST. _UPLOAD",
+          "Bill PDF LINK SHEET UPLOAD",
+          "RDG Sheet Upload"
+        ];
+
+        for (var i = 0; i < uploadSheetsQueue.length; i++) {
+          var shName = uploadSheetsQueue[i];
+          var stepNo = i + 2;
+          var pctNow = 35 + Math.round(((i + 1) / uploadSheetsQueue.length) * 60);
+
+          updateLiveStep(pctNow - 3, "[STEP " + stepNo + "/10] '" + shName + "' sheet se purana data delete kiya ja raha hai...", "INFO");
+          var shRes = await fetch(APPS_SCRIPT_WEBAPP_URL + "?action=clearSingleUploadSheet&sheet=" + encodeURIComponent(shName) + "&_t=" + Date.now(), { cache: "no-store" }).then(function(r) { return r.json(); });
+
+          if (shRes && shRes.success) {
+            updateLiveStep(pctNow, "[STEP " + stepNo + "/10 DONE] '" + shName + "' saaf ho gayi (" + (shRes.rowsCleared || 0) + " rows deleted).", "OK");
+          } else {
+            updateLiveStep(pctNow, "[WARNING] '" + shName + "' clear karne mein samasya: " + (shRes ? shRes.error : "Skipped"), "ERR");
+          }
+        }
+
+        updateLiveStep(100, "[COMPLETED] Full Monthly Rollover 100% Poora! Ab fresh data reload ho raha hai...", "OK");
+        announceAndShowSuccessPopup(
+          "Monthly Rollover Completed!",
+          "VisiT_Data shift & clear aur sabhi 9 upload sheets saaf ho gayi hain.",
+          "मंथली रोलओवर सफलतापूर्वक पूरा हो गया है। विज़िट डेटा और सभी अपलोड शीट्स साफ़ हो गई हैं।"
+        );
+        setTimeout(function() {
+          loadCoreDatabasePacket(true, false);
+        }, 1200);
+      } catch (err) {
+        updateLiveStep(100, "[ERROR] Rollover beech mein ruk gaya: " + err.message, "ERR");
       }
     }
 
