@@ -1075,9 +1075,9 @@
       <button type="button" class="nav-menu-item" id="nav-reports-focus" onclick="toggleSidebarReportsTree(this)">
         <i class="fa-solid fa-clipboard-list" style="color:#1d4ed8;"></i>
         <span class="nav-item-text">Reports</span>
-        <i class="fa-solid fa-chevron-down" id="reports-tree-chevron" style="font-size:10px; width:auto; transition:transform 0.2s;"></i>
+        <i class="fa-solid fa-chevron-down" id="reports-tree-chevron" style="font-size:10px; width:auto; transition:transform 0.2s; transform:rotate(-90deg);"></i>
       </button>
-      <div class="sidebar-reports-tree open" id="sidebar-reports-tree-list"></div>
+      <div class="sidebar-reports-tree" id="sidebar-reports-tree-list"></div>
 
       <div class="sidebar-section-label">Tools & Utilities</div>
       <button type="button" class="nav-menu-item" onclick="openSmartMeterSyncModal()">
@@ -3171,121 +3171,57 @@
         <option value="rpt_all_consumers" style="color:#0f172a; font-weight:700;">▤ Master Data (All Registered Consumers)</option>
       `;
 
-      var iconSymMap = {
-        "fa-user-check": "✔",
-        "fa-truck-fast": "⛟",
-        "fa-calendar-check": "◫",
-        "fa-file-shield": "▣",
-        "fa-user-clock": "◷",
-        "fa-gauge-high": "◎",
-        "fa-list-check": "☑",
-        "fa-chart-line": "◔",
-        "fa-clipboard-list": "☰",
-        "fa-layer-group": "❖",
-        "fa-circle-xmark": "⊗",
-        "fa-bolt-lightning": "⚡",
-        "fa-tower-cell": "⛯",
-        "fa-file-circle-xmark": "⊟",
-        "fa-clone": "❐",
-        "fa-gauge": "◔",
-        "fa-code-compare": "⇄",
-        "fa-calendar-xmark": "◫",
-        "fa-user-xmark": "⚿",
-        "fa-comment-dots": "✉",
-        "fa-cloud-arrow-up": "⇧",
-        "fa-chart-column": "▮",
-        "fa-circle-check": "◉"
-      };
-
-      // Add Analytics, Pendency, Unbilled & Letter Reports Group
-      var grpAnalytics = document.createElement("optgroup");
-      grpAnalytics.label = "▼ OPERATIONS, PENDENCY, REJECTION & UNBILLED REPORTS";
-      grpAnalytics.style.backgroundColor = "#dbeafe";
-      grpAnalytics.style.color = "#1e3a8a";
-      grpAnalytics.style.fontWeight = "800";
-      mergedAnalyticsReports.forEach(function(ar) {
-        var optA = document.createElement("option");
-        var sym = iconSymMap[ar.icon] || "•";
-        optA.value = ar.id;
-        optA.style.color = "#0f172a";
-        optA.style.backgroundColor = "#ffffff";
-        optA.style.fontWeight = "600";
-        optA.innerText = sym + " " + ar.name;
-        grpAnalytics.appendChild(optA);
-      });
-      dd.appendChild(grpAnalytics);
-
-      // Add Standard / Sheet Reports
-      var grpStd = document.createElement("optgroup");
-      grpStd.label = "▼ STANDARD & AUDIT REPORTS";
-      grpStd.style.backgroundColor = "#dbeafe";
-      grpStd.style.color = "#1e3a8a";
-      grpStd.style.fontWeight = "800";
-      var seenNames = new Set();
       var blockedReportNames = [
         "EDC MAINPURI 5 KW & ABOVE UNBILLED MASTER REPORT (V153.0)",
         "FIELD EXCEPTION & REJECTION (EDC MAINPURI V131.0)",
         "MR NAME MISMATCH REPORT",
         "VISITED METERS MRI AVAILABLE BUT NOT UPLOADED"
       ];
-      var stdPalette = [
-        { color: "#be185d", sym: "❐" },
-        { color: "#1d4ed8", sym: "◔" },
-        { color: "#6d28d9", sym: "⛯" },
-        { color: "#c2410c", sym: "⇄" },
-        { color: "#b91c1c", sym: "◫" },
-        { color: "#0369a1", sym: "⚿" },
-        { color: "#b45309", sym: "✉" },
-        { color: "#0f766e", sym: "⇧" },
-        { color: "#4338ca", sym: "▮" }
-      ];
 
+      // दोनों (Dropdown और Sidebar Tree) के लिए एक ही क्रम की लिस्ट तैयार करें
+      var allOrderedItems = [];
+      mergedAnalyticsReports.forEach(function(ar) {
+        allOrderedItems.push({ id: ar.id, name: ar.name });
+      });
+
+      var seenNames = new Set();
       codeBuiltinReports.concat(cachedReportsConfig || []).filter(function(r) {
         if (!r || !r.name) return false;
         var normName = String(r.name).toUpperCase().replace(/\s+/g, " ").trim();
         return blockedReportNames.indexOf(normName) === -1;
       }).forEach(function(r, idx) {
-        if (!r || !r.name) return;
         if (!r.id) r.id = "rpt_sheet_" + idx;
         var norm = String(r.name).toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (!seenNames.has(norm)) {
           seenNames.add(norm);
-          var pal = stdPalette[idx % stdPalette.length];
-          var rColor = r.color || pal.color;
-          var rSym = (r.icon && iconSymMap[r.icon]) ? iconSymMap[r.icon] : pal.sym;
-          var opt = document.createElement("option");
-          opt.value = r.id;
-          opt.style.color = "#0f172a";
-          opt.style.backgroundColor = "#ffffff";
-          opt.style.fontWeight = "600";
-          opt.innerText = rSym + " " + toProperCase(r.name);
-          grpStd.appendChild(opt);
+          allOrderedItems.push({ id: r.id, name: toProperCase(r.name) });
         }
       });
-      dd.appendChild(grpStd);
+
+      // Dropdown में Sidebar जैसा ही Tree Structure (├── / └──) जोड़ें
+      var grpReportsTree = document.createElement("optgroup");
+      grpReportsTree.label = "▼ REPORTS (TREE VIEW)";
+      grpReportsTree.style.backgroundColor = "#dbeafe";
+      grpReportsTree.style.color = "#1e3a8a";
+      grpReportsTree.style.fontWeight = "800";
+
+      allOrderedItems.forEach(function(item, idx) {
+        var isLast = (idx === allOrderedItems.length - 1);
+        var branchPrefix = isLast ? "  └──● " : "  ├──● ";
+        var opt = document.createElement("option");
+        opt.value = item.id;
+        opt.style.color = "#0f172a";
+        opt.style.backgroundColor = "#ffffff";
+        opt.style.fontWeight = "600";
+        opt.innerText = branchPrefix + item.name;
+        grpReportsTree.appendChild(opt);
+      });
+      dd.appendChild(grpReportsTree);
       dd.value = curVal;
 
-      // Left Sidebar Tree-Line Sub-Menu (Image 2 Style)
+      // Left Sidebar Tree-Line Sub-Menu
       var treeBox = document.getElementById("sidebar-reports-tree-list");
       if (treeBox) {
-        var allOrderedItems = [];
-        mergedAnalyticsReports.forEach(function(ar) {
-          allOrderedItems.push({ id: ar.id, name: ar.name });
-        });
-        var seenTree = new Set();
-        codeBuiltinReports.concat(cachedReportsConfig || []).filter(function(r) {
-          if (!r || !r.name) return false;
-          var normName = String(r.name).toUpperCase().replace(/\s+/g, " ").trim();
-          return blockedReportNames.indexOf(normName) === -1;
-        }).forEach(function(r, idx) {
-          if (!r.id) r.id = "rpt_sheet_" + idx;
-          var norm = String(r.name).toUpperCase().replace(/[^A-Z0-9]/g, "");
-          if (!seenTree.has(norm)) {
-            seenTree.add(norm);
-            allOrderedItems.push({ id: r.id, name: toProperCase(r.name) });
-          }
-        });
-
         treeBox.innerHTML = allOrderedItems.map(function(item) {
           var isAct = (curVal === item.id) ? " active" : "";
           return '<button type="button" class="sidebar-tree-item' + isAct + '" data-rpt-id="' + escapeHtml(item.id) + '" onclick="selectReportFromSidebarTree(\'' + escapeHtml(item.id) + '\', this)" title="' + escapeHtml(item.name) + '">' +
@@ -3518,6 +3454,9 @@
     }
 
     function handleReportTypeDropdownChange(selectedId) {
+      document.querySelectorAll(".sidebar-tree-item").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-rpt-id") === selectedId);
+      });
       if (selectedId === "dashboard") {
         switchWorkspaceView("dashboard", document.getElementById("nav-dashboard"));
         return;
@@ -3780,7 +3719,16 @@
     window.addEventListener("online", updateNetworkBadgeAndFlushQueue);
     window.addEventListener("offline", updateNetworkBadgeAndFlushQueue);
 
-    function loadCoreDatabasePacket(showProgressBar, isSilent) {
+    var isCoreFetchInProgress = false;
+
+    function loadCoreDatabasePacket(showProgressBar, isSilent, retryAttempt) {
+      retryAttempt = retryAttempt || 0;
+      if (isCoreFetchInProgress && retryAttempt === 0) {
+        appendSyncLog("[INFO] Pehle se ek data fetch chal raha hai, duplicate request roki gayi.", "INFO");
+        return;
+      }
+      isCoreFetchInProgress = true;
+
       var bar = document.getElementById("top-sync-bar");
       var txt = document.getElementById("sync-text");
       var pbar = document.getElementById("sync-slim-progress");
@@ -3793,12 +3741,12 @@
         appendSyncLog(msg, level || "INFO");
       };
 
-      if (showProgressBar && !isSilent) {
+      if (showProgressBar && !isSilent && retryAttempt === 0) {
         openSyncLogModal();
         if (bar) bar.style.display = "flex";
       }
 
-      setFetchStep(10, "[STEP 1/6] Google Sheets Server se connection banaya ja raha hai (" + (isSilent ? "Background" : "Live Fetch") + ")...", "INFO");
+      setFetchStep(10, "[STEP 1/6] Google Sheets Server se connection banaya ja raha hai (" + (isSilent ? "Background" : "Live Fetch") + (retryAttempt > 0 ? " - Retry #" + retryAttempt : "") + ")...", "INFO");
 
       if (showProgressBar && !isSilent) {
         elapsedTimer = setInterval(function() {
@@ -3809,13 +3757,29 @@
 
       setFetchStep(25, "[STEP 2/6] VisiT_Data, RDG & Billing_Code ka data server se fetch ho raha hai...", "INFO");
 
-      fetch(APPS_SCRIPT_WEBAPP_URL + "?action=getInitialData&_t=" + Date.now(), { redirect: "follow", cache: "no-store" })
+      var controller = new AbortController();
+      var timeoutId = setTimeout(function() { controller.abort(); }, 180000);
+
+      fetch(APPS_SCRIPT_WEBAPP_URL + "?action=getInitialData&_t=" + Date.now(), {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        redirect: "follow",
+        cache: "no-store",
+        signal: controller.signal
+      })
         .then(function(res) {
+          clearTimeout(timeoutId);
           if (!res.ok) throw new Error("HTTP " + res.status + " Server Error");
           return res.text();
         })
         .then(function(rawText) {
           if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+          if (!rawText || rawText.trim().charAt(0) === "<") {
+            var cleanPreview = rawText.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+            throw new Error("Server ne HTML bheja: " + (cleanPreview || "Empty HTML"));
+          }
+
           var sizeKb = (rawText.length / 1024).toFixed(1);
           var dlSec = ((Date.now() - fetchStartMs) / 1000).toFixed(2);
           setFetchStep(50, "[STEP 3/6] Data Packet Download Poora (" + sizeKb + " KB in " + dlSec + "s). JSON parse ho raha hai...", "OK");
@@ -3899,6 +3863,8 @@
 
           var totalTimeSec = ((Date.now() - fetchStartMs) / 1000).toFixed(2);
           setFetchStep(100, "[STEP 6/6 COMPLETED] Total " + cachedDatabase.length + " Consumers & Filters Ready (" + totalTimeSec + "s)!", "OK");
+          isCoreFetchInProgress = false;
+
           if (!isSilent) {
             announceAndShowSuccessPopup(
               "Data Sync Completed!",
@@ -3909,10 +3875,22 @@
           setTimeout(function() { if (bar) bar.style.display = "none"; }, 2500);
         })
         .catch(function(err) {
+          clearTimeout(timeoutId);
           if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
-          if (txt) txt.innerText = "Sync Failed: " + err.message;
-          appendSyncLog("[ERROR] Data Fetch Failed: " + err.message, "ERR");
-          setTimeout(function() { if (bar) bar.style.display = "none"; }, 4000);
+          var errMsg = (err && err.name === "AbortError") ? "Request Timeout (Server took >3 mins)" : (err.message || "Failed to fetch");
+          appendSyncLog("[ERROR] Data Fetch Failed: " + errMsg, "ERR");
+
+          if (retryAttempt < 2) {
+            appendSyncLog("[RETRY] 2 second mein dubara koshish ki ja rahi hai (" + (retryAttempt + 1) + "/2)...", "INFO");
+            setTimeout(function() {
+              loadCoreDatabasePacket(showProgressBar, isSilent, retryAttempt + 1);
+            }, 2000);
+            return;
+          }
+
+          isCoreFetchInProgress = false;
+          if (txt) txt.innerText = "Sync Failed: " + errMsg;
+          setTimeout(function() { if (bar) bar.style.display = "none"; }, 4500);
         });
     }
 
@@ -15439,7 +15417,13 @@
 
     function fetchExternalAppsFromServer() {
       renderSavedExternalAppsSidebar();
-      fetch(APPS_SCRIPT_WEBAPP_URL + "?action=getExternalApps&_t=" + Date.now(), { redirect: "follow", cache: "no-store" })
+      fetch(APPS_SCRIPT_WEBAPP_URL + "?action=getExternalApps&_t=" + Date.now(), {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        redirect: "follow",
+        cache: "no-store"
+      })
         .then(function(r) { return r.json(); })
         .then(function(res) {
           if (res && res.success && Array.isArray(res.apps)) {
