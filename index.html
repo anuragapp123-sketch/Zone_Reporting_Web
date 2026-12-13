@@ -1168,6 +1168,9 @@
       <button type="button" class="icon-circle-btn" onclick="handleManualRefreshClick(event)" title="Refresh Fresh Data">
         <i class="fa-solid fa-rotate"></i>
       </button>
+      <button type="button" onclick="triggerHardCacheResetAndReload(event)" title="Hard Reset: Clear All Cache & Download Fresh Data" style="background:#fef2f2; color:#dc2626; border:1px solid #fca5a5; height:32px; padding:0 10px; border-radius:8px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
+        <i class="fa-solid fa-broom"></i> <span class="d-none d-md-inline">Hard Reset</span>
+      </button>
       <button type="button" class="icon-circle-btn" onclick="toggleVoiceMuteMode()" title="Voice Alert Mute / Unmute">
         <i class="fa-solid fa-volume-high" id="voice-mute-icon"></i>
       </button>
@@ -1264,7 +1267,6 @@
           <label class="f-field-label"><i class="fa-solid fa-tag text-muted me-1"></i> Report Type <span class="req-star">*</span></label>
           <select id="dynamic-report-type-select" class="f-control-box" onchange="handleReportTypeDropdownChange(this.value)">
             <option value="dashboard">Unified 360° Dashboard (Field + MRI Overview)</option>
-            <option value="rpt_all_consumers">Master Data (All Registered Consumers)</option>
           </select>
         </div>
 
@@ -3168,7 +3170,6 @@
 
       dd.innerHTML = `
         <option value="dashboard" style="color:#0f172a; font-weight:700;">◈ Unified 360° Dashboard (Field + MRI Overview)</option>
-        <option value="rpt_all_consumers" style="color:#0f172a; font-weight:700;">▤ Master Data (All Registered Consumers)</option>
       `;
 
       var blockedReportNames = [
@@ -3200,7 +3201,7 @@
 
       // Dropdown में Sidebar जैसा ही Tree Structure (├── / └──) जोड़ें
       var grpReportsTree = document.createElement("optgroup");
-      grpReportsTree.label = "▼ REPORTS (TREE VIEW)";
+      grpReportsTree.label = "▼ REPORTS";
       grpReportsTree.style.backgroundColor = "#dbeafe";
       grpReportsTree.style.color = "#1e3a8a";
       grpReportsTree.style.fontWeight = "800";
@@ -3417,7 +3418,7 @@
         return;
       }
       var dd = document.getElementById("dynamic-report-type-select");
-      if (dd) dd.value = "rpt_all_consumers";
+      if (dd) dd.value = "dashboard";
       selectStandardReport({ id: "rpt_all_consumers", name: "Master Data Base (All Consumers)", conditions: "", columns: "ALL" }, btnElem);
     }
 
@@ -3672,6 +3673,52 @@
     function handleManualRefreshClick(e) {
       if (e) e.stopPropagation();
       loadCoreDatabasePacket(true, false);
+    }
+
+    async function triggerHardCacheResetAndReload(e) {
+      if (e) e.stopPropagation();
+      if (!confirm("Hard Reset: Kya aap local cache (IndexedDB) aur purana data saaf karke server se bilkul naye sire se fresh data download karna chahte hain?")) {
+        return;
+      }
+
+      isCoreFetchInProgress = false;
+      openSyncLogModal();
+      var term = document.getElementById("sync-log-terminal");
+      if (term) term.innerHTML = "";
+      appendSyncLog("[HARD RESET] Local Cache (IndexedDB) aur purana data saaf kiya ja raha hai...", "INFO");
+
+      // 1. In-memory database aur filters reset karein
+      resetPortalSessionDataForFreshLogin();
+
+      // 2. IndexedDB database delete karein
+      try {
+        await new Promise(function(resolve) {
+          var delReq = indexedDB.deleteDatabase("NewPortal_Cache_DB");
+          delReq.onsuccess = function() { resolve(); };
+          delReq.onerror = function() { resolve(); };
+          delReq.onblocked = function() { resolve(); };
+        });
+        appendSyncLog("[HARD RESET] IndexedDB Cache poori tarah saaf ho gaya.", "OK");
+      } catch (err) {}
+
+      // 3. LocalStorage se sync timestamp aur cached apps hatayein (Login & Presets surakshit rahenge)
+      try {
+        localStorage.removeItem(LAST_SILENT_SYNC_KEY);
+        localStorage.removeItem("new_portal_cloud_ext_apps");
+      } catch (err) {}
+
+      // 4. Service Worker Caches bhi clear karein (agar active ho)
+      try {
+        if ("caches" in window) {
+          var keys = await caches.keys();
+          await Promise.all(keys.map(function(k) { return caches.delete(k); }));
+          appendSyncLog("[HARD RESET] Browser App Cache clear ho gaya.", "OK");
+        }
+      } catch (err) {}
+
+      // 5. Server se fresh data & external apps naye sire se fetch karein
+      fetchExternalAppsFromServer();
+      loadCoreDatabasePacket(true, false, 0);
     }
 
     function appendSyncLog(msg, level) {
