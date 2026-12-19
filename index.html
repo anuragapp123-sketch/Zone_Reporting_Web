@@ -1474,6 +1474,12 @@
             <span id="u360-overall-badge" style="background:#eff6ff; color:#1d4ed8; padding:2px 8px; border-radius:8px; font-size:10px;">LIVE 360°</span>
           </div>
         </div>
+        <div id="u360-daily-target-strip" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:7px 12px; margin-bottom:10px; font-size:11px; font-weight:700; color:#334155;">
+          <span id="u360-daily-target-text"><i class="fa-solid fa-calendar-day text-primary me-1"></i> Daily Target Calculating...</span>
+          <button type="button" onclick="copyDivisionSummaryDigestToClipboard()" style="background:#0284c7; color:#ffffff; border:none; padding:3px 10px; border-radius:7px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+            <i class="fa-brands fa-whatsapp"></i> Copy Division Digest
+          </button>
+        </div>
         <div class="mini-kpi-grid">
           <div class="mini-kpi-card kc-blue" onclick="drilldownUnified360Metric('TOTAL_CONSUMERS')">
             <span class="mini-kpi-lbl">Total Consumers</span>
@@ -3550,31 +3556,60 @@
       }
     }
 
+    function runWithExportLoadingState(labelText, taskFn) {
+      var exportBtn = document.querySelector("#main-header-export-actions .btn-orange-search.dropdown-toggle");
+      var origHtml = exportBtn ? exportBtn.innerHTML : "";
+      if (exportBtn) {
+        exportBtn.disabled = true;
+        exportBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> ' + (labelText || "Downloading...");
+      }
+      showToastMsg(labelText || "Preparing file, please wait...");
+
+      setTimeout(function() {
+        try {
+          if (typeof taskFn === "function") taskFn();
+        } catch (err) {
+          alert("Export Error: " + (err && err.message ? err.message : err));
+        } finally {
+          setTimeout(function() {
+            if (exportBtn) {
+              exportBtn.disabled = false;
+              exportBtn.innerHTML = origHtml || '<i class="fa-solid fa-file-export"></i> Export';
+            }
+          }, 450);
+        }
+      }, 60);
+    }
+
     function handleUniversalExcelExport() {
-      if (!activeReportMeta && !activeAnalyticsMode) return exportVisibleTableToExcel("dashboard-summary-table", "Unified 360 Division Summary", "Dashboard_Summary", "1D4ED8");
-      if (activeAnalyticsMode === "billing_summary_ui") return executeBulletinListExcelDownload();
-      if (activeAnalyticsMode === "mr_performance") return downloadMrPerformanceExcel();
-      if (activeAnalyticsMode === "bill_distribution") return downloadBillDistributionExcel();
-      if (activeAnalyticsMode === "visit_report") return downloadVisitReportExcel();
-      if (activeAnalyticsMode === "pendency_mtr_list") return downloadPendencyMtrOnlyExcel();
-      if (activeAnalyticsMode === "mr_pendency") return downloadMrPendencySummaryExcel();
-      if (activeAnalyticsMode === "all_type_pendency") return downloadAllTypePendencyDetailsExcel();
-      if (activeAnalyticsMode === "3m_comparison") return download3MComparisonExcel();
-      if (activeAnalyticsMode === "rejection_analytics") return downloadRejectionAfterMriExcel();
-      if (activeAnalyticsMode === "unbilled_list") return downloadUnbilledListExcel();
-      return downloadStandardTableExcel();
+      runWithExportLoadingState("Downloading Excel...", function() {
+        if (!activeReportMeta && !activeAnalyticsMode) return exportVisibleTableToExcel("dashboard-summary-table", "Unified 360 Division Summary", "Dashboard_Summary", "1D4ED8");
+        if (activeAnalyticsMode === "billing_summary_ui") return executeBulletinListExcelDownload();
+        if (activeAnalyticsMode === "mr_performance") return downloadMrPerformanceExcel();
+        if (activeAnalyticsMode === "bill_distribution") return downloadBillDistributionExcel();
+        if (activeAnalyticsMode === "visit_report") return downloadVisitReportExcel();
+        if (activeAnalyticsMode === "pendency_mtr_list") return downloadPendencyMtrOnlyExcel();
+        if (activeAnalyticsMode === "mr_pendency") return downloadMrPendencySummaryExcel();
+        if (activeAnalyticsMode === "all_type_pendency") return downloadAllTypePendencyDetailsExcel();
+        if (activeAnalyticsMode === "3m_comparison") return download3MComparisonExcel();
+        if (activeAnalyticsMode === "rejection_analytics") return downloadRejectionAfterMriExcel();
+        if (activeAnalyticsMode === "unbilled_list") return downloadUnbilledListExcel();
+        return downloadStandardTableExcel();
+      });
     }
 
     function handleUniversalPdfExport() {
-      if (activeAnalyticsMode === "mr_performance") return downloadMrPerformancePDF();
-      if (activeAnalyticsMode === "bill_distribution") return downloadBillDistributionPDF();
-      if (activeAnalyticsMode === "visit_report") return downloadVisitReportPDF();
-      if (activeAnalyticsMode === "mr_pendency") return downloadMrPendencySummaryPDF();
-      if (activeAnalyticsMode === "3m_comparison") return download3MComparisonPDF();
-      if (activeAnalyticsMode === "rejection_analytics") return downloadRejectionAfterMriPDF();
-      if (activeAnalyticsMode === "unbilled_list") return downloadUnbilledListPDF();
-      if (!activeReportMeta && !activeAnalyticsMode) return exportDashboardSummaryPDF();
-      return downloadStandardTablePDF();
+      runWithExportLoadingState("Downloading PDF...", function() {
+        if (activeAnalyticsMode === "mr_performance") return downloadMrPerformancePDF();
+        if (activeAnalyticsMode === "bill_distribution") return downloadBillDistributionPDF();
+        if (activeAnalyticsMode === "visit_report") return downloadVisitReportPDF();
+        if (activeAnalyticsMode === "mr_pendency") return downloadMrPendencySummaryPDF();
+        if (activeAnalyticsMode === "3m_comparison") return download3MComparisonPDF();
+        if (activeAnalyticsMode === "rejection_analytics") return downloadRejectionAfterMriPDF();
+        if (activeAnalyticsMode === "unbilled_list") return downloadUnbilledListPDF();
+        if (!activeReportMeta && !activeAnalyticsMode) return exportDashboardSummaryPDF();
+        return downloadStandardTablePDF();
+      });
     }
   </script>
 <script>
@@ -3745,22 +3780,40 @@
       if (isOn) {
         try {
           var q = JSON.parse(localStorage.getItem("NEW_PORTAL_OFFLINE_QUEUE") || "[]");
-          if (q.length > 0) {
+          if (q.length > 0 && !window._isFlushingOfflineQueue) {
+            window._isFlushingOfflineQueue = true;
             appendSyncLog("Flushing " + q.length + " queued offline update(s)...", "INFO");
             localStorage.removeItem("NEW_PORTAL_OFFLINE_QUEUE");
-            q.forEach(function(payload) {
-              fetch(APPS_SCRIPT_WEBAPP_URL, {
+
+            var failedBatches = [];
+            var syncPromises = q.map(function(payload) {
+              return fetch(APPS_SCRIPT_WEBAPP_URL, {
                 method: "POST",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify(payload)
-              }).then(function() {
-                appendSyncLog("Queued batch synced successfully.", "OK");
-              }).catch(function(e) {
-                appendSyncLog("Queued batch retry failed: " + e.message, "ERR");
-              });
+              })
+                .then(function(res) {
+                  if (!res.ok) throw new Error("HTTP " + res.status);
+                  appendSyncLog("Queued batch synced successfully.", "OK");
+                })
+                .catch(function(e) {
+                  failedBatches.push(payload);
+                  appendSyncLog("Queued batch failed, re-queued: " + e.message, "ERR");
+                });
+            });
+
+            Promise.allSettled(syncPromises).then(function() {
+              if (failedBatches.length > 0) {
+                var existing = JSON.parse(localStorage.getItem("NEW_PORTAL_OFFLINE_QUEUE") || "[]");
+                localStorage.setItem("NEW_PORTAL_OFFLINE_QUEUE", JSON.stringify(existing.concat(failedBatches)));
+                showToastMsg(failedBatches.length + " batch sync failed — kept safely in queue.");
+              }
+              window._isFlushingOfflineQueue = false;
             });
           }
-        } catch (e) {}
+        } catch (e) {
+          window._isFlushingOfflineQueue = false;
+        }
       }
     }
     window.addEventListener("online", updateNetworkBadgeAndFlushQueue);
@@ -4653,6 +4706,7 @@
       setT("u360-pm-sai-fv", s.pmSaiFv.toLocaleString());
 
       window._lastDashboardStatsObj = s;
+      updateDailyTargetStrip(s);
       updateDashboardDataHealthBadge(rows);
       renderUnified360Charts(s);
       renderUnifiedSummaryTable(s.divSummary);
@@ -4763,6 +4817,65 @@
       var msg = lines.join("\n");
       navigator.clipboard.writeText(msg).then(function() {
         showToastMsg("✅ Colorful Morning Digest Copied! Paste in WhatsApp.");
+      });
+    }
+
+    function updateDailyTargetStrip(s) {
+      var el = document.getElementById("u360-daily-target-text");
+      if (!el || !s) return;
+      var now = new Date();
+      var lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      var daysLeft = Math.max(1, (lastDay - now.getDate()) + 1);
+      var visitPerDay = Math.ceil((s.visitPending || 0) / daysLeft);
+      var mriUpPerDay = Math.ceil((s.mainMriUploadPend || 0) / daysLeft);
+      var billDistPerDay = Math.ceil((s.billDistPend || 0) / daysLeft);
+
+      el.innerHTML =
+        '<i class="fa-solid fa-calendar-day text-primary me-1"></i> ' +
+        'Days Left: <b style="color:#0f172a;">' + daysLeft + '</b> &nbsp;|&nbsp; ' +
+        'Daily Avg Target &rarr; Visit: <b style="color:#ea580c;">' + visitPerDay + '/day</b> ' +
+        '&bull; MRI Upload: <b style="color:#dc2626;">' + mriUpPerDay + '/day</b> ' +
+        '&bull; Bill Dist: <b style="color:#0284c7;">' + billDistPerDay + '/day</b>';
+    }
+
+    function copyDivisionSummaryDigestToClipboard() {
+      var s = window._lastDashboardStatsObj;
+      if (!s) { alert("Dashboard data is still loading!"); return; }
+      var rows = getFilteredBaseRows();
+      var mrPend = {};
+      rows.forEach(function(r) {
+        var u = r._uMap || r || {};
+        var mr = toProperCase(u["VISIT LAST MONTH"] || u["MR NAME"] || "").trim();
+        if (!mr || mr === "-") return;
+        var mEx = String(u["EXCEPTION TYPE (MAIN METER)"] || "").trim().toUpperCase();
+        var isMri = isTrueVal(u["IS MRI AVAILABLE (MAIN METER)"]);
+        if (!mEx || mEx === "NAN" || mEx === "VISIT PENDING" || (mEx === "MRI" && !isMri)) {
+          mrPend[mr] = (mrPend[mr] || 0) + 1;
+        }
+      });
+      var top3 = Object.keys(mrPend).sort(function(a, b) { return mrPend[b] - mrPend[a]; }).slice(0, 3);
+      var top3Txt = top3.length > 0
+        ? top3.map(function(m, i) { return "   " + (i + 1) + ". *" + m + "*: " + mrPend[m] + " pending"; }).join("\n")
+        : "   • All MRs clear!";
+
+      var scope = getDynamicActiveScopeName(rows);
+      var msg = [
+        "📊 *DIVISION PENDING SUMMARY* 📊",
+        "━━━━━━━━━━━━━━━━━━━━━━",
+        "📍 *Scope:* *" + scope + "*",
+        "📅 *Date:* " + new Date().toLocaleDateString("en-GB"),
+        "• Total Consumers: *" + s.total + "* | Billable: *" + s.billable + "*",
+        "• Visit Pending: *" + s.visitPending + "* | MRI Upload Pend: *" + s.mainMriUploadPend + "*",
+        "• Unbilled: *" + s.unbilled + "* | 3M Repeat Non-MRI: *" + s.chronic3M + "*",
+        "",
+        "⚠️ *Top 3 Pending MRs (Visit / MRI Upload):*",
+        top3Txt,
+        "━━━━━━━━━━━━━━━━━━━━━━",
+        "🏢 _Sai Computers Ltd. • DVVNL_"
+      ].join("\n");
+
+      navigator.clipboard.writeText(msg).then(function() {
+        showToastMsg("✅ Division Summary Digest Copied!");
       });
     }
 
@@ -5744,7 +5857,7 @@
       if (liveCnt) liveCnt.innerText = "Total: " + keys.length;
 
       if (keys.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="23" style="padding:20px;">No active meter readers found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="25" style="padding:20px;">No active meter readers found.</td></tr>';
         return;
       }
 
@@ -5960,7 +6073,7 @@
     }
 
     function downloadMrPendencySummaryExcel() {
-      exportTableToUniversalExcel("mr-pendency-main-table", "Meter Readers Wise Pendency Summary", "MR_Pendency");
+      exportVisibleTableToExcel("mr-pendency-main-table", "Meter Readers Wise Pendency Summary", "MR_Pendency", "059669");
     }
 
     function downloadMrPendencySummaryPDF() {
@@ -6009,7 +6122,11 @@
       var bodyRows = [];
       trs.forEach(function(tr) {
         var tds = Array.from(tr.querySelectorAll("td"));
-        if (tds.length >= 23) {
+        if (tds.length === 25) {
+          // PDF में MRI Done % (idx 2) और >3d Ageing (idx 3) को छोड़कर बाकी 23 कॉलम सही क्रम में मैप करें
+          var rowVals = tds.map(function(td) { return td.innerText.trim(); });
+          bodyRows.push([rowVals[0], rowVals[1]].concat(rowVals.slice(4)));
+        } else if (tds.length >= 23) {
           bodyRows.push(tds.map(function(td) { return td.innerText.trim(); }));
         }
       });
@@ -6226,6 +6343,9 @@
         return;
       }
 
+      var extraNoticeAtp = (detailed.length > 500)
+        ? `<tr><td colspan="14" style="padding:10px; background:#fff7ed; color:#9a3412; font-weight:800;">Showing Top 500 of ${detailed.length} Rows in Table for Fast Performance (All ${detailed.length} Rows will be included in Excel / PDF Export)</td></tr>`
+        : "";
       tbody.innerHTML = detailed.slice(0, 500).map(function(d, idx) {
         var isP = d.scope === "Pole Meter";
         return `<tr>
@@ -6244,7 +6364,7 @@
           <td class="font-mono">${escapeHtml(d.vDt)}</td>
           <td class="font-mono">${escapeHtml(d.mrMob)}</td>
         </tr>`;
-      }).join("");
+      }).join("") + extraNoticeAtp;
     }
 
     function downloadAllTypePendencySummaryExcel() {
@@ -6370,7 +6490,7 @@
     }
 
     function download3MComparisonExcel() {
-      exportTableToUniversalExcel("3m-comparison-table", "3 Month MRI Comparison Summary", "3M_Summary");
+      exportVisibleTableToExcel("3m-comparison-table", "3 Month MRI Comparison Summary", "3M_Summary", "D97706");
     }
 
     function download3MComparisonPDF() {
@@ -7248,25 +7368,30 @@
         </tr>`;
       }
 
-      tbody.innerHTML = displayed.slice(0, 500).map(function(item, idx) {
-        return `<tr>
-          <td class="font-mono">${idx + 1}</td>
-          <td>${escapeHtml(item.circle)}</td>
-          <td style="font-weight:700;">${escapeHtml(item.division)}</td>
-          <td class="font-mono"><a href="javascript:void(0)" onclick="openConsumer360ByAccount('${escapeHtml(item.accountNo)}', event)" style="color:#1d4ed8; font-weight:700; text-decoration:underline;">${escapeHtml(item.accountNo)}</a></td>
-          <td class="font-mono">${escapeHtml(item.tariff)}</td>
-          <td style="text-align:left; font-weight:600;">${escapeHtml(item.consumerName)}</td>
-          <td style="text-align:left;">${escapeHtml(item.address)}</td>
-          <td class="font-mono">${item.load}</td>
-          <td class="font-mono">${escapeHtml(item.visitDate)}</td>
-          <td class="font-mono" style="font-weight:700; color:#1d4ed8;">${escapeHtml(item.mainMtrCombo)}</td>
-          <td style="text-align:left; font-weight:800; color:#dc2626;">${escapeHtml(item.siteRemarkMain)}</td>
-          <td class="font-mono" style="font-weight:800; color:${item.isMriMain === "True" ? "#15803d" : "#dc2626"};">${item.isMriMain}</td>
-          <td class="font-mono" style="font-weight:700; color:#6d28d9;">${escapeHtml(item.poleMtrCombo)}</td>
-          <td style="text-align:left; font-weight:700; color:#c2410c;">${escapeHtml(item.siteRemarkPole)}</td>
-          <td class="font-mono" style="font-weight:800; color:${item.isMriPole === "True" ? "#15803d" : "#64748b"};">${item.isMriPole}</td>
-        </tr>`;
-      }).join("") || '<tr><td colspan="15" style="padding:20px;">No records found in this category.</td></tr>';
+      var extraNoticeRej = (displayed.length > 500)
+        ? `<tr><td colspan="15" style="padding:10px; background:#fff7ed; color:#9a3412; font-weight:800;">Showing Top 500 of ${displayed.length} Rows in Table for Fast Performance (All ${displayed.length} Rows will be included in Excel / PDF Export)</td></tr>`
+        : "";
+      tbody.innerHTML = displayed.length > 0
+        ? (displayed.slice(0, 500).map(function(item, idx) {
+          return `<tr>
+            <td class="font-mono">${idx + 1}</td>
+            <td>${escapeHtml(item.circle)}</td>
+            <td style="font-weight:700;">${escapeHtml(item.division)}</td>
+            <td class="font-mono"><a href="javascript:void(0)" onclick="openConsumer360ByAccount('${escapeHtml(item.accountNo)}', event)" style="color:#1d4ed8; font-weight:700; text-decoration:underline;">${escapeHtml(item.accountNo)}</a></td>
+            <td class="font-mono">${escapeHtml(item.tariff)}</td>
+            <td style="text-align:left; font-weight:600;">${escapeHtml(item.consumerName)}</td>
+            <td style="text-align:left;">${escapeHtml(item.address)}</td>
+            <td class="font-mono">${item.load}</td>
+            <td class="font-mono">${escapeHtml(item.visitDate)}</td>
+            <td class="font-mono" style="font-weight:700; color:#1d4ed8;">${escapeHtml(item.mainMtrCombo)}</td>
+            <td style="text-align:left; font-weight:800; color:#dc2626;">${escapeHtml(item.siteRemarkMain)}</td>
+            <td class="font-mono" style="font-weight:800; color:${item.isMriMain === "True" ? "#15803d" : "#dc2626"};">${item.isMriMain}</td>
+            <td class="font-mono" style="font-weight:700; color:#6d28d9;">${escapeHtml(item.poleMtrCombo)}</td>
+            <td style="text-align:left; font-weight:700; color:#c2410c;">${escapeHtml(item.siteRemarkPole)}</td>
+            <td class="font-mono" style="font-weight:800; color:${item.isMriPole === "True" ? "#15803d" : "#64748b"};">${item.isMriPole}</td>
+          </tr>`;
+        }).join("") + extraNoticeRej)
+        : '<tr><td colspan="15" style="padding:20px;">No records found in this category.</td></tr>';
     }
 
     function toggleRemarkCardFilter(key) {
@@ -8715,32 +8840,37 @@
         </tr>`;
       }
 
-      tbody.innerHTML = list.slice(0, 500).map(function(item, idx) {
-        var bBadgeColor = item.isNotBill ? "#64748b" : "#dc2626";
-        return `<tr>
-          <td class="font-mono">${idx + 1}</td>
-          <td>${escapeHtml(item.zone)}</td>
-          <td>${escapeHtml(item.circle)}</td>
-          <td style="font-weight:700;">${escapeHtml(item.div)}</td>
-          <td>${escapeHtml(item.subDiv)}</td>
-          <td>${escapeHtml(item.cType)}</td>
-          <td class="font-mono"><a href="javascript:void(0)" onclick="openConsumer360ByAccount('${escapeHtml(item.acc)}', event)" style="color:#1d4ed8; font-weight:700; text-decoration:underline;">${escapeHtml(item.acc)}</a></td>
-          <td style="text-align:left; font-weight:600;">${escapeHtml(item.name)}</td>
-          <td class="font-mono">${escapeHtml(item.tariff)}</td>
-          <td style="text-align:left;">${escapeHtml(item.addr)}</td>
-          <td class="font-mono">${item.load}</td>
-          <td class="font-mono">${escapeHtml(item.billedMtr)}</td>
-          <td class="font-mono" style="font-weight:700; color:#1d4ed8;">${escapeHtml(item.siteMtr)}</td>
-          <td>${escapeHtml(item.siteMake)}</td>
-          <td>${escapeHtml(item.exMain)}</td>
-          <td style="text-align:left;">${escapeHtml(item.siteRem)}</td>
-          <td class="font-mono">${item.isMri}</td>
-          <td>${escapeHtml(item.mrName)}</td>
-          <td style="font-weight:800; color:${bBadgeColor};">${item.billability}</td>
-          <td style="text-align:left; font-weight:700;">${escapeHtml(item.derivedStatus)}</td>
-          <td style="text-align:left; color:#991b1b; font-weight:800;">${escapeHtml(item.breakdownRemark)}</td>
-        </tr>`;
-      }).join("") || '<tr><td colspan="21" style="padding:20px;">No unbilled consumers found.</td></tr>';
+      var extraNoticeUnb = (list.length > 500)
+        ? `<tr><td colspan="21" style="padding:10px; background:#fff7ed; color:#9a3412; font-weight:800;">Showing Top 500 of ${list.length} Rows in Table for Fast Performance (All ${list.length} Rows will be included in Excel / PDF Export)</td></tr>`
+        : "";
+      tbody.innerHTML = list.length > 0
+        ? (list.slice(0, 500).map(function(item, idx) {
+          var bBadgeColor = item.isNotBill ? "#64748b" : "#dc2626";
+          return `<tr>
+            <td class="font-mono">${idx + 1}</td>
+            <td>${escapeHtml(item.zone)}</td>
+            <td>${escapeHtml(item.circle)}</td>
+            <td style="font-weight:700;">${escapeHtml(item.div)}</td>
+            <td>${escapeHtml(item.subDiv)}</td>
+            <td>${escapeHtml(item.cType)}</td>
+            <td class="font-mono"><a href="javascript:void(0)" onclick="openConsumer360ByAccount('${escapeHtml(item.acc)}', event)" style="color:#1d4ed8; font-weight:700; text-decoration:underline;">${escapeHtml(item.acc)}</a></td>
+            <td style="text-align:left; font-weight:600;">${escapeHtml(item.name)}</td>
+            <td class="font-mono">${escapeHtml(item.tariff)}</td>
+            <td style="text-align:left;">${escapeHtml(item.addr)}</td>
+            <td class="font-mono">${item.load}</td>
+            <td class="font-mono">${escapeHtml(item.billedMtr)}</td>
+            <td class="font-mono" style="font-weight:700; color:#1d4ed8;">${escapeHtml(item.siteMtr)}</td>
+            <td>${escapeHtml(item.siteMake)}</td>
+            <td>${escapeHtml(item.exMain)}</td>
+            <td style="text-align:left;">${escapeHtml(item.siteRem)}</td>
+            <td class="font-mono">${item.isMri}</td>
+            <td>${escapeHtml(item.mrName)}</td>
+            <td style="font-weight:800; color:${bBadgeColor};">${item.billability}</td>
+            <td style="text-align:left; font-weight:700;">${escapeHtml(item.derivedStatus)}</td>
+            <td style="text-align:left; color:#991b1b; font-weight:800;">${escapeHtml(item.breakdownRemark)}</td>
+          </tr>`;
+        }).join("") + extraNoticeUnb)
+        : '<tr><td colspan="21" style="padding:20px;">No unbilled consumers found.</td></tr>';
     }
 
     function downloadUnbilledListExcel() {
@@ -9791,11 +9921,11 @@
       var valid = false;
       try {
         var h = await sha256Hex(pass);
-        if (selectedLoginRoleType === "ADMIN" && (h === "92e9549c00eb01958f1a8a3a7241a508532a6e3e376f2d8d22cf27b105a339f4" || pass === "414150")) valid = true;
-        else if (selectedLoginRoleType === "OPERATOR" && pass === "123345") valid = true;
+        if (selectedLoginRoleType === "ADMIN" && h === "92e9549c00eb01958f1a8a3a7241a508532a6e3e376f2d8d22cf27b105a339f4") valid = true;
+        else if (selectedLoginRoleType === "OPERATOR" && h === "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3") valid = true;
       } catch (e) {
-        if (selectedLoginRoleType === "ADMIN" && pass === "414150") valid = true;
-        else if (selectedLoginRoleType === "OPERATOR" && pass === "123345") valid = true;
+        if (err) err.innerText = "Secure login requires HTTPS / modern browser.";
+        return;
       }
 
       if (valid) {
@@ -9815,15 +9945,22 @@
     }
 
     document.addEventListener("keydown", function(e) {
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+      var isTyping = (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT");
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         switchWorkspaceView("c360", document.getElementById("nav-c360"));
-        var sBox = document.getElementById("live-search-input");
+        var sBox = document.getElementById("c360-direct-search-input");
         if (sBox) sBox.focus();
       } else if (e.key === "Escape") {
         closeQuickSearchModal();
         closeConsumer360Modal();
         closeMrDrilldownModal();
+      } else if (!isTyping && e.altKey) {
+        if (e.key.toLowerCase() === "m") { e.preventDefault(); handleReportTypeDropdownChange("an_mr_pendency"); }
+        else if (e.key.toLowerCase() === "v") { e.preventDefault(); handleReportTypeDropdownChange("an_visit_report"); }
+        else if (e.key.toLowerCase() === "b") { e.preventDefault(); handleReportTypeDropdownChange("an_bill_distribution"); }
       }
     });
     renderSavedFilterPresetsStrip();
@@ -10151,6 +10288,56 @@
         else rejReason = "Under Process / Field Exception";
       }
 
+      var mLoadSurvey = isTrueVal(getV(["IS LOAD SURVAY AVAILBLE (MAIN MTR)", "IS LOAD SURVEY AVAILABLE (MAIN METER)"], "False")) ? "Available" : "Pending";
+      var pLoadSurvey = isTrueVal(getV(["IS LOAD SURVAY AVAILBLE (POLE MTR)", "IS LOAD SURVEY AVAILABLE (POLE METER)"], "False")) ? "Available" : "Pending";
+
+      var mKwhVal = getV(["MRI KWH"], mRdg.kwh);
+      var mKvahVal = getV(["MRI KVAH"], mRdg.kvah);
+      var pKwhVal = pRdg.kwh || "0.0";
+      var pKvahVal = pRdg.kvah || "0.0";
+
+      var mKwhNum = parseFloat(String(mKwhVal || "0").replace(/[^0-9.-]/g, "")) || 0;
+      var mKvahNum = parseFloat(String(mKvahVal || "0").replace(/[^0-9.-]/g, "")) || 0;
+      var pKwhNum = parseFloat(String(pKwhVal || "0").replace(/[^0-9.-]/g, "")) || 0;
+      var pKvahNum = parseFloat(String(pKvahVal || "0").replace(/[^0-9.-]/g, "")) || 0;
+
+      var isMainMriBool = isTrueVal(getV(["IS MRI AVAILABLE (MAIN METER)"], "False"));
+      var isPoleMriBool = isTrueVal(getV(["IS MRI AVAILABLE (POLE METER)"], "False"));
+      var mainReadingSanity = (isMainMriBool && mKwhNum === 0 && mKvahNum === 0) ? "Reading Missing" : (isMainMriBool ? "OK" : "-");
+      var poleReadingSanity = (loadKw >= 10 && isPoleMriBool && pKwhNum === 0 && pKvahNum === 0) ? "Reading Missing" : (isPoleMriBool ? "OK" : "-");
+
+      // Mismatch Alerts
+      var cBilledM = cleanMtrCode(getV(["BILLED METER NUMBER", "MASTER METER NUMBER"], ""));
+      var cFieldM = cleanMtrCode(getV(["LAST MONTH FINAL MM NO."], ""));
+      var cSiteM = cleanMtrCode(getV(["FINAL VISITED MAIN METER NUMBER", "FINAL VISITED METER NUMBER", "SITE METER NUMBER_APPSHEET"], ""));
+      var cPortalP = cleanMtrCode(getV(["SAI PORTAL POLE MTR NO.", "INVENTIVE POLE METER NO.", "INVENTIVE POLE MTR NO."], ""));
+      var cFieldP = cleanMtrCode(getV(["LAST MONTH FINAL PM NO."], ""));
+      var cSiteP = cleanMtrCode(getV(["FINAL VISITED POLE METER NO.", "APPSHEET VISIT POLE METER NUMBER"], ""));
+      var mismatchAlerts = [];
+      if (cBilledM && cSiteM && cBilledM !== cSiteM) mismatchAlerts.push("Main Billed vs Site Mtr Mismatch");
+      if (cFieldM && cSiteM && cFieldM !== cSiteM) mismatchAlerts.push("Main LM vs Site Mtr Mismatch");
+      if (cPortalP && cSiteP && cPortalP !== cSiteP) mismatchAlerts.push("Pole Portal vs Site Mtr Mismatch");
+      if (cFieldP && cSiteP && cFieldP !== cSiteP) mismatchAlerts.push("Pole LM vs Site Mtr Mismatch");
+      if (cSiteM && cSiteP && cSiteM === cSiteP) mismatchAlerts.push("Main = Pole Same Meter No.");
+
+      // 3-Month History
+      var lmMriMain = isTrueVal(getV(["LAST MONTH MRI (MAIN MTR)", "LAST MONTH MRI AVAILABLE (MAIN METER)"], "False")) ? "True" : "False";
+      var l2mMriMain = isTrueVal(getV(["LAST 2 MONTH MRI AVAILABLE (MAIN METER)", "LAST 2 MONTH MRI (MAIN MTR)"], "False")) ? "True" : "False";
+      var lmSurvMain = isTrueVal(getV(["LAST MONTH LOAD SURVEY (MAIN MTR)", "LAST MONTH LOAD SURVEY AVAILABLE (MAIN METER)"], "False")) ? "Available" : "Pending";
+      var l2mSurvMain = isTrueVal(getV(["LAST 2 MONTH LOAD SURVEY AVAILABLE (MAIN METER)", "LAST 2 MONTH LOAD SURVEY (MAIN MTR)"], "False")) ? "Available" : "Pending";
+      var lmRemMain = toProperCase(getV(["LAST_MONTH SITE REMARK", "LAST MONTH SITE REMARK"], "-"));
+      var l2mRemMain = toProperCase(getV(["LAST 2 MONTHS SITE REMARK", "LAST 2 MONTH SITE REMARK"], "-"));
+
+      // Bill Distribution & PDF Link
+      var billPdfUrl = (typeof extractBillPdfLinkFromRow === "function") ? extractBillPdfLinkFromRow(u) : "";
+      var isBillUploadStr = isTrueVal(getV(["IS BILL UPLOAD"], "False")) ? "True" : "False";
+      var billUploadDate = getV(["BILL UPLOAD DATE", "BILL_UPLOAD_DATE"], "-");
+      var delDtRaw = getV(["SAI-BILL DELIVERED DATE", "SAI BILL DELIVERED DATE", "M_BILL_DELIVERD_DATE", "M_BILL_DELIVERED_DATE", "BILL DELIVERED DATE"], "");
+      var rawDistStat = getV(["DISTRIBUTION STATUS"], "").toUpperCase();
+      var billDistStatus = (rawDistStat === "DELEIVERD" || rawDistStat === "DELIVERED" || !!delDtRaw) ? "Delivered" : (rawDistStat ? toProperCase(rawDistStat) : "Pending");
+      var recName = delDtRaw ? toProperCase(getV(["SAI-BILL RECEIVER NAME", "SAI BILL RECEIVER NAME", "M_BILL RECEIVER NAME", "M_BILL_RECEIVER_NAME", "BILL RECEIVER NAME"], "-")) : "-";
+      var recMobile = delDtRaw ? (getV(["M_CONSUMER MOBILE NUMBER", "SAI-CONSUMER MOBILE NUMBER", "NEW WHATSUP NO.", "MASTER MOBILE NUMBER"], "-")) : "-";
+
       return {
         accNo: accNo, conName: conName, zoneName: zoneName, circleName: circleName, divName: divName, subDivName: subDivName,
         connNo: getV(["CONNECTION NUMBER", "CONNECTION NO"], "-"),
@@ -10197,7 +10384,20 @@
         poleMri: isTrueVal(getV(["IS MRI AVAILABLE (POLE METER)"], "False")) ? "True" : "False",
         poleKwh: pRdg.kwh || "0.0", poleKvah: pRdg.kvah || "0.0", poleKw: pRdg.kw || "0.0", poleKva: pRdg.kva || "0.0",
         isBilled: isBilled, billStatus: toProperCase(rawBill), billDate: getV(["BILLED DATE", "BILL_DATE"], "-"), rejReason: rejReason,
-        mrName: toProperCase(getV(["VISIT LAST MONTH", "MR NAME"], "-")), mrMobile: getV(["MR MOBILE NO.", "MASTER MOBILE NUMBER"], "-"), visitDate: getV(["FINAL VISIT_DATE", "VISIT DATE"], "-")
+        mrName: toProperCase(getV(["VISIT LAST MONTH", "MR NAME"], "-")), mrMobile: getV(["MR MOBILE NO.", "MASTER MOBILE NUMBER"], "-"), visitDate: getV(["FINAL VISIT_DATE", "VISIT DATE"], "-"),
+        mainLoadSurvey: mLoadSurvey, poleLoadSurvey: pLoadSurvey,
+        mainReadingSanity: mainReadingSanity, poleReadingSanity: poleReadingSanity,
+        mismatchAlerts: mismatchAlerts,
+        lmMriMain: lmMriMain, l2mMriMain: l2mMriMain,
+        lmSurvMain: lmSurvMain, l2mSurvMain: l2mSurvMain,
+        lmRemMain: lmRemMain, l2mRemMain: l2mRemMain,
+        billPdfUrl: billPdfUrl,
+        isBillUpload: isBillUploadStr,
+        billUploadDate: billUploadDate,
+        billDistStatus: billDistStatus,
+        billDeliveredDate: delDtRaw || "-",
+        billReceiverName: recName,
+        billReceiverMobile: recMobile
       };
     }
 
@@ -10295,7 +10495,28 @@
       var vAppPmRem = toProperCase(getCleanCellStr("APPSHEET POLE METER SITE REMARK"));
       var vMriTagPole = getCleanCellStr("MRI AVAILABLE TAG  POLE (Manual)") || getCleanCellStr("MRI AVAILABLE TAG POLE (Manual)");
 
+      var c360ShareText = encodeURIComponent(
+        "Consumer 360° Details\n" +
+        "A/C: " + d.accNo + " | Name: " + d.conName + "\n" +
+        "Division: " + d.divName + " | Load: " + d.loadKw + " kW\n" +
+        "Main Mtr: " + d.mainMtrNo + " | Remark: " + d.mainRem + " | MRI: " + d.mainMri + "\n" +
+        "Billing: " + d.billStatus + " | Dist: " + d.billDistStatus + "\n" +
+        "MR: " + d.mrName + " (" + d.mrMobile + ")"
+      );
+      var openWaUrl = "https://wa.me/?text=" + c360ShareText;
+      var alertsHtml = (d.mismatchAlerts && d.mismatchAlerts.length > 0)
+        ? '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">' +
+            d.mismatchAlerts.map(function(al) {
+              return '<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:3px 10px; border-radius:14px; font-size:11px; font-weight:800;"><i class="fa-solid fa-triangle-exclamation me-1"></i>' + escapeHtml(al) + '</span>';
+            }).join("") +
+          '</div>'
+        : "";
+      var billPdfBtnHtml = (d.billPdfUrl && /^https?:\/\//i.test(d.billPdfUrl))
+        ? '<a href="' + escapeHtml(d.billPdfUrl) + '" target="_blank" rel="noopener noreferrer" style="background:#dc2626; color:#ffffff; padding:3px 10px; border-radius:7px; font-size:11px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-file-pdf"></i> View Bill PDF</a>'
+        : '<span style="color:#94a3b8; font-size:11px; font-weight:700;">No Bill PDF Link</span>';
+
       document.getElementById("c360-modal-body").innerHTML = `
+        ${alertsHtml}
         <!-- ADMIN QUICK EDIT PANEL (EXACT SHEET COLUMNS, PROPER CASE, MAKE DROPDOWN & CALENDAR) -->
         <div id="c360-quick-edit-panel" style="display:none; background:#fff7ed; border:1.5px solid #fb923c; border-radius:10px; padding:12px 16px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #fed7aa; padding-bottom:6px; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
@@ -10420,18 +10641,54 @@
           </table>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:12px;">
           <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px;">
             <div style="font-size:11.5px; font-weight:800; color:#d97706; border-bottom:1.5px solid #fde68a; padding-bottom:4px; margin-bottom:8px;">3. Billing Status</div>
             ${fBox("Billing Status", d.billStatus, false)}
             ${fBox("Billed Date", d.billDate, true)}
             ${fBox("Audit / Rejection Note", d.rejReason, false)}
+            ${fBox("Load Survey / Reading (Main)", d.mainLoadSurvey + (d.mainReadingSanity === "Reading Missing" ? " • ⚠️ Reading Missing" : ""), false)}
+            ${fBox("Load Survey / Reading (Pole)", d.loadKw >= 10 ? (d.poleLoadSurvey + (d.poleReadingSanity === "Reading Missing" ? " • ⚠️ Reading Missing" : "")) : "N/A", false)}
           </div>
           <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px;">
-            <div style="font-size:11.5px; font-weight:800; color:#7c3aed; border-bottom:1.5px solid #ddd6fe; padding-bottom:4px; margin-bottom:8px;">4. Meter Reader Details</div>
+            <div style="font-size:11.5px; font-weight:800; color:#7c3aed; border-bottom:1.5px solid #ddd6fe; padding-bottom:4px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+              <span>4. Meter Reader Details</span>
+              <a href="${openWaUrl}" target="_blank" rel="noopener noreferrer" style="background:#16a34a; color:#ffffff; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:4px;"><i class="fa-brands fa-whatsapp"></i> Share on WhatsApp</a>
+            </div>
             ${fBox("Assigned MR", d.mrName, false)}
             ${fBox("MR Mobile", d.mrMobile, true)}
             ${fBox("Last Visit Date", d.visitDate, true)}
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px;">
+            <div style="font-size:11.5px; font-weight:800; color:#0f766e; border-bottom:1.5px solid #99f6e4; padding-bottom:4px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+              <span>5. Bill Upload &amp; Distribution</span>
+              ${billPdfBtnHtml}
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 10px;">
+              ${fBox("Bill Uploaded", d.isBillUpload, true)}
+              ${fBox("Bill Upload Date", d.billUploadDate, true)}
+              ${fBox("Distribution Status", d.billDistStatus, false)}
+              ${fBox("Delivered Date & Time", d.billDeliveredDate, true)}
+              ${fBox("Receiver Name", d.billReceiverName, false)}
+              ${fBox("Receiver Mobile", d.billReceiverMobile, true)}
+            </div>
+          </div>
+
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px;">
+            <div style="font-size:11.5px; font-weight:800; color:#4338ca; border-bottom:1.5px solid #c7d2fe; padding-bottom:4px; margin-bottom:8px;">6. 3-Month MRI &amp; Remark History (Main)</div>
+            <table class="data-grid">
+              <thead>
+                <tr><th>Month</th><th>MRI Available</th><th>Load Survey</th><th style="text-align:left;">Site Remark</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="font-weight:700;">Last 2 Months (M-2)</td><td class="font-mono">${escapeHtml(d.l2mMriMain)}</td><td>${escapeHtml(d.l2mSurvMain)}</td><td style="text-align:left;">${escapeHtml(d.l2mRemMain)}</td></tr>
+                <tr><td style="font-weight:700;">Last Month (M-1)</td><td class="font-mono">${escapeHtml(d.lmMriMain)}</td><td>${escapeHtml(d.lmSurvMain)}</td><td style="text-align:left;">${escapeHtml(d.lmRemMain)}</td></tr>
+                <tr style="background:#eff6ff;"><td style="font-weight:800;">Current Month</td><td class="font-mono" style="font-weight:800;">${escapeHtml(d.mainMri)}</td><td style="font-weight:700;">${escapeHtml(d.mainLoadSurvey)}</td><td style="text-align:left; font-weight:700;">${escapeHtml(d.mainRem)}</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       `;
@@ -10610,6 +10867,33 @@
             ["Assigned MR", d.mrName, "MR Mobile", d.mrMobile],
             ["Last Visit Date", d.visitDate, "", ""]
           ]
+        },
+        {
+          sectionTitle: "5. Bill Upload & Distribution",
+          rows: [
+            ["Bill Uploaded", d.isBillUpload, "Bill Upload Date", d.billUploadDate],
+            ["Distribution Status", d.billDistStatus, "Delivered Date & Time", d.billDeliveredDate],
+            ["Receiver Name", d.billReceiverName, "Receiver Mobile", d.billReceiverMobile],
+            ["Bill PDF Link", d.billPdfUrl || "-", "", ""]
+          ]
+        },
+        {
+          sectionTitle: "6. Mismatch Alerts & Reading Sanity",
+          rows: [
+            ["Main Load Survey / Reading", d.mainLoadSurvey + " (" + d.mainReadingSanity + ")", "Pole Load Survey / Reading", (d.loadKw >= 10 ? (d.poleLoadSurvey + " (" + d.poleReadingSanity + ")") : "N/A")],
+            ["Mismatch Alerts", (d.mismatchAlerts && d.mismatchAlerts.length > 0) ? d.mismatchAlerts.join(" | ") : "None", "", ""]
+          ]
+        },
+        {
+          sectionTitle: "7. 3-Month History (Main Meter)",
+          comparisonTable: {
+            head: ["Month", "MRI Available", "Load Survey / Site Remark"],
+            body: [
+              ["Last 2 Months (M-2)", d.l2mMriMain, d.l2mSurvMain + " | " + d.l2mRemMain],
+              ["Last Month (M-1)", d.lmMriMain, d.lmSurvMain + " | " + d.lmRemMain],
+              ["Current Month", d.mainMri, d.mainLoadSurvey + " | " + d.mainRem]
+            ]
+          }
         }
       ];
     }
@@ -10860,6 +11144,46 @@
         }
       });
 
+      // Section 5: Bill Upload & Distribution (Sirf yahi naya section PDF mein joda gaya hai)
+      curY = doc.lastAutoTable.finalY + 12;
+      doc.autoTable({
+        head: [[{ content: "5. BILL UPLOAD & DISTRIBUTION STATUS", colSpan: 4, styles: { fillColor: [15, 118, 110], textColor: [255, 255, 255], halign: "left", fontSize: 8.5 } }]],
+        body: [
+          [
+            { content: "Bill Uploaded", styles: { fontStyle: "bold", fillColor: [248, 250, 252], halign: "left" } },
+            { content: d.isBillUpload, styles: { fontStyle: "bold", textColor: d.isBillUpload === "True" ? [21, 128, 61] : [220, 38, 38], halign: "left" } },
+            { content: "Bill Upload Date", styles: { fontStyle: "bold", fillColor: [248, 250, 252], halign: "left" } },
+            { content: d.billUploadDate, styles: { halign: "left" } }
+          ],
+          [
+            { content: "Distribution Status", styles: { fontStyle: "bold", fillColor: [248, 250, 252], halign: "left" } },
+            { content: d.billDistStatus, styles: { fontStyle: "bold", textColor: d.billDistStatus === "Delivered" ? [21, 128, 61] : [185, 28, 28], halign: "left" } },
+            { content: "Delivered Date & Time", styles: { fontStyle: "bold", fillColor: [248, 250, 252], halign: "left" } },
+            { content: d.billDeliveredDate, styles: { halign: "left" } }
+          ],
+          [
+            { content: "Bill PDF Link", styles: { fontStyle: "bold", fillColor: [248, 250, 252], halign: "left" } },
+            { content: (d.billPdfUrl && /^https?:\/\//i.test(d.billPdfUrl)) ? "View Bill PDF" : "-", colSpan: 3, styles: { fontStyle: "bold", textColor: (d.billPdfUrl && /^https?:\/\//i.test(d.billPdfUrl)) ? [29, 78, 216] : [100, 116, 139], halign: "left" } }
+          ]
+        ],
+        startY: curY,
+        margin: { left: padX, right: padX },
+        tableWidth: usableW,
+        theme: "grid",
+        styles: { fontSize: 8, cellPadding: 4.5, valign: "middle", lineColor: [203, 213, 225], lineWidth: 0.45 },
+        columnStyles: {
+          0: { cellWidth: 96 },
+          1: { cellWidth: (usableW / 2) - 96 },
+          2: { cellWidth: 108 },
+          3: { cellWidth: (usableW / 2) - 108 }
+        },
+        didDrawCell: function(data) {
+          if (data.section === "body" && data.row.index === 2 && data.column.index === 1 && d.billPdfUrl && /^https?:\/\//i.test(d.billPdfUrl)) {
+            doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: d.billPdfUrl });
+          }
+        }
+      });
+
       var safeConNamePdf = String(d.conName || "Consumer").replace(/[^a-zA-Z0-9 ]/g, "").replace(/\s+/g, "_").trim();
       applyUniversalDvvnlPdfHeaderFooter(doc, "Consumer 360° Dossier (" + d.accNo + " - " + d.conName + ")", 1, [window.active360ConsumerRecord]);
       doc.save(d.accNo + "_" + safeConNamePdf + "_Details.pdf");
@@ -10944,8 +11268,13 @@
         else if (key === "MAIN_FIELD_EXCEPTION" && !isMriM && mainEx && !isVisitPend && mainEx !== "MRI") matched.push(r);
         else if (key === "CHRONIC_3M_NON_MRI") {
           var m1 = isTrueVal(u["LAST MONTH MRI (MAIN MTR)"]) || isTrueVal(u["LAST MONTH MRI AVAILABLE (MAIN METER)"]);
-          var m2 = isTrueVal(u["LAST 2 MONTH MRI AVAILABLE (MAIN METER)"]);
-          if (!isNotBill && !isMriM && !m1 && !m2) matched.push(r);
+          var m2 = isTrueVal(u["LAST 2 MONTH MRI AVAILABLE (MAIN METER)"]) || isTrueVal(u["LAST 2 MONTH MRI (MAIN MTR)"]);
+          if (!isNotBill && !isMriM && !m1 && !m2) {
+            matched.push(Object.assign({}, r, {
+              _mpScope: "Main Meter",
+              _mpRemark: "3M Repeat Non-MRI"
+            }));
+          }
         }
         else if (key === "MAIN_MRI_REJECTION" && isMriM) {
           var ef = String(u["EXPORT FAILURE MESSAGE"] || "").trim();
@@ -11092,7 +11421,7 @@
       }
 
       // 1 MR सिलेक्ट होने पर MR का नाम; 1 से ज़्यादा MR होने पर बिना Zone/Circle/Div/MR के सीधे Report Name
-      if (selectedReaders.length > 0) {
+      if (selectedReaders.length === 1) {
         title = toProperCase(selectedReaders[0]) + " " + clearReportName;
       } else if (selectedReaders.length > 1) {
         title = clearReportName;
@@ -12694,10 +13023,37 @@
     window.cachedPendencyPreviewAoa = [];
     window.cachedPendencyPreviewTitle = "Pendency Remark Extracted";
 
+    function resetPendencyFinderModalState() {
+      var fInp = document.getElementById("pendencyFileInput");
+      if (fInp) fInp.value = "";
+
+      window.cachedPendencyPreviewAoa = [];
+      window.cachedPendencyPreviewTitle = "Pendency Remark Extracted";
+
+      var thead = document.getElementById("pendency-preview-thead");
+      if (thead) thead.innerHTML = "";
+
+      var tbody = document.getElementById("pendency-preview-tbody");
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="15" style="padding:26px; color:#64748b; font-weight:600;">Upload one or more Excel/CSV account lists above and click "Process &amp; Preview" (Files with "Pole" in filename automatically fetch Pole Meter data)...</td></tr>';
+      }
+
+      var actBar = document.getElementById("pendency-export-actions");
+      if (actBar) actBar.style.display = "none";
+
+      var stMsg = document.getElementById("pendency-status-msg");
+      if (stMsg) stMsg.innerText = "";
+
+      var scopeBadge = document.getElementById("pendency-meter-scope-badge");
+      if (scopeBadge) scopeBadge.innerText = "";
+    }
+
     function openPendencyFinderModal() {
+      resetPendencyFinderModalState();
       document.getElementById("pendency-finder-modal").style.display = "flex";
     }
     function closePendencyFinderModal() {
+      resetPendencyFinderModalState();
       document.getElementById("pendency-finder-modal").style.display = "none";
     }
     function downloadPendencyTemplateExcel() {
@@ -12712,11 +13068,20 @@
       }
 
       var files = Array.from(fInp.files);
-      var filteredPool = getFilteredBaseRows(); // Upar Global Filter (Circle, Division, etc.) ke hisab se filtered rows
+      var normalizeAcc10Key = function(val) {
+        var s = String(val || "").replace(/_P$/i, "").replace(/\.0+$/, "").trim();
+        var digits = s.replace(/[^0-9]/g, "");
+        if (digits.length < 6) return "";
+        return ("0000000000" + digits).slice(-10);
+      };
+
+      // Global Filter (jaise Circle / Division) ke hisaab se hi data match karein
+      var filteredPool = getFilteredBaseRows();
+      var activeScopeLabel = getDynamicActiveScopeName(filteredPool);
       var dbByAcc = {};
       (filteredPool || []).forEach(function(r) {
         var u = r._uMap || r;
-        var a10 = String(u["ACCOUNT NO"] || u["ACCOUNT ID"] || "").replace(/[^0-9]/g, "").slice(-10);
+        var a10 = normalizeAcc10Key(u["ACCOUNT NO"] || u["ACCOUNT ID"] || u["ACCTID"] || u["CONSUMER NO"] || "");
         if (a10) dbByAcc[a10] = r;
       });
 
@@ -12811,14 +13176,22 @@
           if (!pkt.rows || pkt.rows.length === 0) return;
           var isPoleList = pkt.fileName.toUpperCase().includes("POLE");
           var keys = Object.keys(pkt.rows[0]);
-          var accKey = keys.find(function(k) {
-            var nk = k.toUpperCase().replace(/[^A-Z0-9]/g, "");
-            return nk.includes("ACCOUNT") || nk.includes("ACCTID") || nk.includes("CONSUMERNO");
-          }) || keys[0];
+          var findByPriority = function(patterns) {
+            for (var p = 0; p < patterns.length; p++) {
+              var pat = patterns[p];
+              var hit = keys.find(function(k) {
+                var nk = k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+                return nk.includes(pat);
+              });
+              if (hit) return hit;
+            }
+            return null;
+          };
+          var accKey = findByPriority(["ACCTID", "ACCOUNTNO", "ACCOUNTID", "ACCOUNT", "CONSUMERNO", "KNO", "SCNO"]) || keys[0];
 
           var seenAccs = new Set();
           pkt.rows.forEach(function(r) {
-            var rawA = String(r[accKey] || "").replace(/_P$/i, "").replace(/[^0-9]/g, "").slice(-10);
+            var rawA = normalizeAcc10Key(r[accKey]);
             if (!rawA || seenAccs.has(rawA)) return;
             seenAccs.add(rawA);
 
@@ -12858,10 +13231,13 @@
           });
         });
 
-        window.cachedPendencyPreviewAoa = aoa;
-        window.cachedPendencyPreviewTitle = filePackets.length === 1
+        var basePendencyTitle = filePackets.length === 1
           ? (filePackets[0].fileName + " Remark Status")
           : "Combined Pendency Remark Status";
+        window.cachedPendencyPreviewAoa = aoa;
+        window.cachedPendencyPreviewTitle = (activeScopeLabel && activeScopeLabel !== "All Scope")
+          ? (activeScopeLabel + " - " + basePendencyTitle)
+          : basePendencyTitle;
 
         var thead = document.getElementById("pendency-preview-thead");
         var tbody = document.getElementById("pendency-preview-tbody");
@@ -13902,6 +14278,9 @@
         return;
       }
 
+      var extraNoticeVr = (results.length > 500)
+        ? `<tr><td colspan="15" style="padding:10px; background:#fff7ed; color:#9a3412; font-weight:800;">Showing Top 500 of ${results.length} Rows in Table for Fast Performance (All ${results.length} Rows will be included in Excel / PDF Export)</td></tr>`
+        : "";
       tbody.innerHTML = results.slice(0, 500).map(function(item, idx) {
         var isPole = (item.scope === "Pole Meter");
         var isMriTrue = (item.mriStatus === "True");
@@ -13925,7 +14304,7 @@
           <td style="font-weight:800; color:${isBilled ? "#15803d" : "#dc2626"};">${escapeHtml(item.billingStatus)}</td>
           <td>${escapeHtml(item.mrName)}</td>
         </tr>`;
-      }).join("");
+      }).join("") + extraNoticeVr;
     }
 
     function getVisitReportDynamicTitle() {
@@ -14758,6 +15137,7 @@
           mrMap[mrRaw] = {
             mrKey: mrRaw,
             mrLabel: toProperCase(mrRaw),
+            _sampleRow: r,
             low: createEmptyMrPerfBucket(),  // 5 - 9.99 kW
             high: createEmptyMrPerfBucket()  // 10 kW And Above
           };
@@ -14864,12 +15244,14 @@
         gtLow = addMrPerfBucket(gtLow, lo);
         gtHigh = addMrPerfBucket(gtHigh, hi);
 
+        if (!item._sampleRow) item._sampleRow = r;
         summaryExportList.push({
           sr: idx + 1,
           mrName: item.mrLabel,
           low: lo,
           high: hi,
-          tot: tot
+          tot: tot,
+          _sampleRow: item._sampleRow
         });
 
         return `<tr>
@@ -15876,7 +16258,8 @@
       } finally {
         window._uchfRunning = false;
         if (typeof _uchfObserver !== "undefined" && _uchfObserver) {
-          _uchfObserver.observe(document.body, { childList: true, subtree: true });
+          var _rootEl = document.querySelector("main.main-workspace") || document.body;
+          _uchfObserver.observe(_rootEl, { childList: true, subtree: true });
         }
       }
     }
@@ -16093,12 +16476,13 @@
       };
     })();
 
-    // किसी भी रिपोर्ट के रेंडर होने पर ऑटोमैटिक सभी टेबल हेडर्स पर फ़िल्टर आइकन सक्रिय रखें
+    // किसी भी रिपोर्ट के रेंडर होने पर सिर्फ मुख्य Workspace की टेबलों पर ही फ़िल्टर आइकन सक्रिय रखें
+    var _uchfTargetRoot = document.querySelector("main.main-workspace") || document.body;
     var _uchfObserver = new MutationObserver(function() {
       clearTimeout(window._uchfDebounce);
-      window._uchfDebounce = setTimeout(enhanceAllTablesWithHeaderFilters, 120);
+      window._uchfDebounce = setTimeout(enhanceAllTablesWithHeaderFilters, 180);
     });
-    _uchfObserver.observe(document.body, { childList: true, subtree: true });
+    _uchfObserver.observe(_uchfTargetRoot, { childList: true, subtree: true });
     setTimeout(enhanceAllTablesWithHeaderFilters, 600);
 
     setupDynamicPwaSupport();
