@@ -21,7 +21,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23081833' stroke='%23facc15' stroke-width='3'/%3E%3Ctext x='32' y='29' font-family='Arial,sans-serif' font-size='18' font-weight='900' fill='%23facc15' text-anchor='middle'%3ESAI%3C/text%3E%3Ctext x='32' y='47' font-family='Arial,sans-serif' font-size='10' font-weight='800' fill='%2338bdf8' text-anchor='middle'%3EDVVNL%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' rx='40' fill='%23ffffff'/%3E%3Crect x='6' y='6' width='228' height='228' rx='36' fill='none' stroke='%23cbd5e1' stroke-width='4'/%3E%3Cg transform='translate(10,60)'%3E%3Cpath d='M68 22 H28 C16 22 10 29 10 40 C10 51 16 57 28 57 H54 C63 57 68 61 68 69 C68 77 63 81 54 81 H10' fill='none' stroke='%23081833' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M74 81 H86 C94 81 100 76 105 66 L126 24 L147 66 C152 76 158 81 166 81 H178' fill='none' stroke='%23081833' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='194' y1='20' x2='194' y2='83' stroke='%23081833' stroke-width='13' stroke-linecap='round'/%3E%3Ctext x='204' y='20' font-family='Arial,sans-serif' font-size='11' font-weight='800' fill='%23081833'%3ETM%3C/text%3E%3Ctext x='110' y='108' font-family='Georgia,serif' font-size='15.5' font-weight='600' fill='%231e293b' text-anchor='middle'%3EComing together for Success%3C/text%3E%3C/g%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" id="dynamic-apple-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' fill='%23ffffff'/%3E%3Cg transform='translate(10,60)'%3E%3Cpath d='M68 22 H28 C16 22 10 29 10 40 C10 51 16 57 28 57 H54 C63 57 68 61 68 69 C68 77 63 81 54 81 H10' fill='none' stroke='%23081833' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M74 81 H86 C94 81 100 76 105 66 L126 24 L147 66 C152 76 158 81 166 81 H178' fill='none' stroke='%23081833' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='194' y1='20' x2='194' y2='83' stroke='%23081833' stroke-width='13' stroke-linecap='round'/%3E%3Ctext x='204' y='20' font-family='Arial,sans-serif' font-size='11' font-weight='800' fill='%23081833'%3ETM%3C/text%3E%3Ctext x='110' y='108' font-family='Georgia,serif' font-size='15.5' font-weight='600' fill='%231e293b' text-anchor='middle'%3EComing together for Success%3C/text%3E%3C/g%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#ea580c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1058,7 +1060,7 @@
       <div class="sidebar-section-label">Service Modules</div>
       <button type="button" class="nav-menu-item active" id="nav-dashboard" onclick="switchWorkspaceView('dashboard', this)">
         <i class="fa-solid fa-table-cells-large"></i>
-        <span class="nav-item-text">Unified 360° Dashboard</span>
+        <span class="nav-item-text">Dashboard</span>
       </button>
       <button type="button" class="nav-menu-item" id="nav-c360" onclick="switchWorkspaceView('c360', this)">
         <i class="fa-solid fa-magnifying-glass"></i>
@@ -1079,7 +1081,7 @@
       </button>
       <div class="sidebar-reports-tree" id="sidebar-reports-tree-list"></div>
 
-      <div class="sidebar-section-label">Tools & Utilities</div>
+      <div class="sidebar-section-label" id="sidebar-tools-section-label">Tools &amp; Utilities</div>
       <button type="button" class="nav-menu-item" onclick="openSmartMeterSyncModal()">
         <i class="fa-solid fa-wand-magic-sparkles" style="color:#059669;"></i>
         <span class="nav-item-text">Smart Meter Master Sync</span>
@@ -1105,9 +1107,9 @@
         <span class="nav-item-text">Monthly Rollover</span>
       </button>
 
-      <div class="sidebar-section-label">External Web Apps</div>
+      <div class="sidebar-section-label" id="sidebar-ext-apps-label">External Web Apps</div>
       <div id="sidebar-external-apps-list"></div>
-      <button type="button" class="nav-menu-item" onclick="openExternalAppsManager()" style="color:#059669;">
+      <button type="button" class="nav-menu-item" id="btn-manage-web-apps" onclick="openExternalAppsManager()" style="color:#059669;">
         <i class="fa-solid fa-circle-plus" style="color:#059669;"></i>
         <span class="nav-item-text">Manage Web Apps</span>
       </button>
@@ -1159,36 +1161,55 @@
     </div>
 
     <div class="topbar-right-actions">
-      <button type="button" id="btn-pwa-install" onclick="triggerPwaInstallPrompt()" title="Install MDM Portal as App" style="display:none; background:#ea580c; color:#ffffff; border:none; height:31px; padding:0 10px; border-radius:8px; font-size:11px; font-weight:800; align-items:center; gap:5px; cursor:pointer; box-shadow:0 2px 6px rgba(234,88,12,0.3); white-space:nowrap;">
-        <i class="fa-solid fa-download"></i> <span>Install App</span>
-      </button>
-      <span id="network-status-pill" style="font-size:10.5px; font-weight:800; color:#15803d; background:#dcfce7; padding:3px 9px; border-radius:14px; border:1px solid #86efac;" class="d-none d-lg-inline-block">
-        ● Online
-      </span>
-      <button type="button" class="icon-circle-btn" onclick="handleManualRefreshClick(event)" title="Refresh Fresh Data">
+      <button type="button" class="icon-circle-btn" onclick="handleManualRefreshClick(event)" title="Sync Fresh Data">
         <i class="fa-solid fa-rotate"></i>
-      </button>
-      <button type="button" onclick="triggerHardCacheResetAndReload(event)" title="Hard Reset: Clear All Cache & Download Fresh Data" style="background:#fef2f2; color:#dc2626; border:1px solid #fca5a5; height:32px; padding:0 10px; border-radius:8px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
-        <i class="fa-solid fa-broom"></i> <span class="d-none d-md-inline">Hard Reset</span>
-      </button>
-      <button type="button" class="icon-circle-btn" onclick="toggleVoiceMuteMode()" title="Voice Alert Mute / Unmute">
-        <i class="fa-solid fa-volume-high" id="voice-mute-icon"></i>
       </button>
       <button type="button" class="icon-circle-btn" onclick="toggleDarkModeTheme()" title="Theme Toggle">
         <i class="fa-solid fa-moon" id="dark-mode-icon"></i>
       </button>
-      <button type="button" class="icon-circle-btn" onclick="openLoginScreenManually()" title="Lock Portal">
-        <i class="fa-solid fa-lock"></i>
-      </button>
-      <button type="button" class="icon-circle-btn" onclick="confirmLogout()" title="Logout" style="color:#dc2626;">
-        <i class="fa-solid fa-right-from-bracket"></i>
-      </button>
-      <div class="supervisor-profile d-none d-sm-flex">
-        <div class="supervisor-avatar" id="topbar-role-avatar">A</div>
-        <div style="line-height:1.15;">
-          <div style="font-size:12px; font-weight:800; color:var(--text-primary);" id="topbar-role-title">Admin</div>
-          <div style="font-size:10px; font-weight:600; color:var(--text-muted);" id="topbar-scope-subtitle">Firozabad Zone</div>
-        </div>
+
+      <div class="supervisor-profile dropdown" style="position:relative;">
+        <button type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background:transparent; border:none; padding:0; display:flex; align-items:center; gap:8px; cursor:pointer; text-align:left;">
+          <div class="supervisor-avatar" id="topbar-role-avatar">A</div>
+          <div class="d-none d-sm-block" style="line-height:1.15;">
+            <div style="font-size:12px; font-weight:800; color:var(--text-primary);" id="topbar-role-title">Admin</div>
+            <div style="font-size:10px; font-weight:600; color:var(--text-muted);" id="topbar-scope-subtitle">Firozabad Zone</div>
+          </div>
+          <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted);"></i>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width:225px; padding:6px 0; z-index:2000;">
+          <li>
+            <div class="dropdown-header" style="font-size:10px; font-weight:800;">
+              <span id="network-status-pill" style="color:#15803d; background:#dcfce7; padding:2px 8px; border-radius:10px; border:1px solid #86efac;">● Online</span>
+            </div>
+          </li>
+          <li id="menu-item-pwa-install" style="display:none;">
+            <a class="dropdown-item fw-bold" id="btn-pwa-install" href="javascript:void(0)" onclick="triggerPwaInstallPrompt()">
+              <i class="fa-solid fa-download" style="color:#ea580c;"></i><span>Install App</span>
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item fw-bold" href="javascript:void(0)" onclick="toggleVoiceMuteMode()">
+              <i class="fa-solid fa-volume-high" id="voice-mute-icon"></i><span id="voice-mute-menu-label">Voice Alert</span>
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item fw-bold" href="javascript:void(0)" onclick="openLoginScreenManually()">
+              <i class="fa-solid fa-lock"></i><span>Lock Portal</span>
+            </a>
+          </li>
+          <!-- Hard Reset intentionally hidden -->
+          <li style="display:none;">
+            <button type="button" id="btn-hard-reset-hidden" onclick="triggerHardCacheResetAndReload(event)">Hard Reset</button>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <a class="dropdown-item fw-bold text-danger" href="javascript:void(0)" onclick="confirmLogout()">
+              <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+            </a>
+          </li>
+        </ul>
       </div>
     </div>
   </header>
@@ -1214,7 +1235,7 @@
     <div class="page-header-row">
       <div style="display:flex; flex-direction:column; gap:4px; min-width:0; flex:1;">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <h1 class="page-main-title" id="active-report-title">Unified 360° Operations & MRI Dashboard</h1>
+          <h1 class="page-main-title" id="active-report-title">Dashboard</h1>
           <span id="report-live-counter" style="background:#fff7ed; color:#ea580c; border:1px solid #fed7aa; font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:14px; font-family:var(--font-mono);">Total: 0</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -1252,7 +1273,7 @@
     <!-- ================= GLOBAL FILTERS CARD (Unified Report Selector + Cascading Filters) ================= -->
     <section class="global-filter-card" id="global-filter-section">
       <div class="filter-card-header">
-        <span><i class="fa-solid fa-filter me-1"></i> Global Filters &amp; Unified Report Selector</span>
+        <span><i class="fa-solid fa-filter me-1"></i> Global Filters</span>
         <div style="display:flex; align-items:center; gap:7px;">
           <button type="button" id="btn-toggle-filters-collapse" onclick="toggleGlobalFilterCollapse()" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; padding:2px 9px; border-radius:8px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
             <i class="fa-solid fa-chevron-up" id="icon-filters-collapse"></i> <span id="lbl-filters-collapse">Hide Filters</span>
@@ -1262,13 +1283,7 @@
       </div>
 
       <div class="filters-grid-layout">
-        <!-- Dynamic Report Type Selector (All Portal + Analytics Reports Merged) -->
-        <div class="f-field-group" style="grid-column: span 2;">
-          <label class="f-field-label"><i class="fa-solid fa-tag text-muted me-1"></i> Report Type <span class="req-star">*</span></label>
-          <select id="dynamic-report-type-select" class="f-control-box" onchange="handleReportTypeDropdownChange(this.value)">
-            <option value="dashboard">Unified 360° Dashboard (Field + MRI Overview)</option>
-          </select>
-        </div>
+        <!-- Report Type Selector removed: Reports are now controlled strictly from Left Sidebar Tree -->
 
         <!-- Billing Month & Year -->
         <div class="f-field-group">
@@ -1468,7 +1483,7 @@
             <span id="u360-data-health-badge" onclick="showSheetDataHealthAlert()" title="Click to view Sheet Data Health details" style="cursor:pointer; background:#fef9c3; color:#854d0e; border:1px solid #fde047; padding:2px 8px; border-radius:8px; font-size:10px; font-weight:800;">
               <i class="fa-solid fa-heart-pulse"></i> Health: OK
             </span>
-            <button type="button" onclick="copyMorningZoneDigestToClipboard()" style="background:#16a34a; color:#ffffff; border:none; padding:3px 10px; border-radius:8px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+            <button type="button" id="btn-copy-morning-digest" onclick="copyMorningZoneDigestToClipboard()" style="background:#16a34a; color:#ffffff; border:none; padding:3px 10px; border-radius:8px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
               <i class="fa-brands fa-whatsapp"></i> Copy Morning Digest
             </button>
             <span id="u360-overall-badge" style="background:#eff6ff; color:#1d4ed8; padding:2px 8px; border-radius:8px; font-size:10px;">LIVE 360°</span>
@@ -1476,7 +1491,7 @@
         </div>
         <div id="u360-daily-target-strip" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:7px 12px; margin-bottom:10px; font-size:11px; font-weight:700; color:#334155;">
           <span id="u360-daily-target-text"><i class="fa-solid fa-calendar-day text-primary me-1"></i> Daily Target Calculating...</span>
-          <button type="button" onclick="copyDivisionSummaryDigestToClipboard()" style="background:#0284c7; color:#ffffff; border:none; padding:3px 10px; border-radius:7px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+          <button type="button" id="btn-copy-division-digest" onclick="copyDivisionSummaryDigestToClipboard()" style="background:#0284c7; color:#ffffff; border:none; padding:3px 10px; border-radius:7px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
             <i class="fa-brands fa-whatsapp"></i> Copy Division Digest
           </button>
         </div>
@@ -1506,11 +1521,11 @@
             <span class="mini-kpi-val" id="u360-main-mri-done">0</span>
             <span class="mini-kpi-sub" id="u360-main-mri-pct">0%</span>
           </div>
-          <div class="mini-kpi-card kc-purple" onclick="drilldownUnified360Metric('MAIN_MRI_UPLOAD')">
+          <div class="mini-kpi-card kc-purple div-lock-hide-card" onclick="drilldownUnified360Metric('MAIN_MRI_UPLOAD')">
             <span class="mini-kpi-lbl">Main MRI Upload</span>
             <span class="mini-kpi-val" id="u360-main-mri-upload">0</span>
           </div>
-          <div class="mini-kpi-card kc-red" onclick="drilldownUnified360Metric('MAIN_MRI_UPLOAD_PENDING')">
+          <div class="mini-kpi-card kc-red div-lock-hide-card" onclick="drilldownUnified360Metric('MAIN_MRI_UPLOAD_PENDING')">
             <span class="mini-kpi-lbl">MRI Upload Pend</span>
             <span class="mini-kpi-val" id="u360-main-mri-upload-pend">0</span>
           </div>
@@ -1540,7 +1555,7 @@
             <span class="mini-kpi-lbl">Field Exception</span>
             <span class="mini-kpi-val" id="u360-main-field-ex">0</span>
           </div>
-          <div class="mini-kpi-card kc-red" onclick="drilldownUnified360Metric('CHRONIC_3M_NON_MRI')" title="Consumers with Non-MRI in Current, Last & Last 2 Months">
+          <div class="mini-kpi-card kc-red div-lock-hide-card" onclick="drilldownUnified360Metric('CHRONIC_3M_NON_MRI')" title="Consumers with Non-MRI in Current, Last & Last 2 Months">
             <span class="mini-kpi-lbl">3M Repeat Non-MRI</span>
             <span class="mini-kpi-val" id="u360-chronic-3m">0</span>
           </div>
@@ -1570,15 +1585,15 @@
             <span class="mini-kpi-lbl">Pole MRI Done</span>
             <span class="mini-kpi-val" id="u360-pole-mri-done">0</span>
           </div>
-          <div class="mini-kpi-card kc-indigo" onclick="drilldownUnified360Metric('POLE_MRI_UPLOAD')">
+          <div class="mini-kpi-card kc-indigo div-lock-hide-card" onclick="drilldownUnified360Metric('POLE_MRI_UPLOAD')">
             <span class="mini-kpi-lbl">Pole MRI Upload</span>
             <span class="mini-kpi-val" id="u360-pole-mri-upload">0</span>
           </div>
-          <div class="mini-kpi-card kc-red" onclick="drilldownUnified360Metric('POLE_MRI_UPLOAD_PENDING')">
+          <div class="mini-kpi-card kc-red div-lock-hide-card" onclick="drilldownUnified360Metric('POLE_MRI_UPLOAD_PENDING')">
             <span class="mini-kpi-lbl">Pole Upload Pend</span>
             <span class="mini-kpi-val" id="u360-pole-mri-upload-pend">0</span>
           </div>
-          <div class="mini-kpi-card kc-orange" onclick="drilldownUnified360Metric('MAIN_POLE_MRI_UP_RDG_PEND')" title="Main or Pole MRI Uploaded (True), but Reading (kWh & kVAh) Missing/Zero">
+          <div class="mini-kpi-card kc-orange div-lock-hide-card" onclick="drilldownUnified360Metric('MAIN_POLE_MRI_UP_RDG_PEND')" title="Main or Pole MRI Uploaded (True), but Reading (kWh & kVAh) Missing/Zero">
             <span class="mini-kpi-lbl">Main/Pole MRI Up Rdg Pend</span>
             <span class="mini-kpi-val" id="u360-mp-mri-rdg-pend">0</span>
           </div>
@@ -1599,19 +1614,19 @@
             <span class="mini-kpi-lbl">Pole Meter Not Installed</span>
             <span class="mini-kpi-val" id="u360-pole-not-inst">0</span>
           </div>
-          <div class="mini-kpi-card kc-cyan" onclick="drilldownUnified360Metric('BILL_UPLOAD')">
+          <div class="mini-kpi-card kc-cyan div-lock-hide-card" onclick="drilldownUnified360Metric('BILL_UPLOAD')">
             <span class="mini-kpi-lbl">Bill Uploaded</span>
             <span class="mini-kpi-val" id="u360-bill-upload">0</span>
           </div>
-          <div class="mini-kpi-card kc-green" onclick="drilldownUnified360Metric('BILL_DISTRIBUTED')">
+          <div class="mini-kpi-card kc-green div-lock-hide-card" onclick="drilldownUnified360Metric('BILL_DISTRIBUTED')">
             <span class="mini-kpi-lbl">Bill Distributed</span>
             <span class="mini-kpi-val" id="u360-bill-dist">0</span>
           </div>
-          <div class="mini-kpi-card kc-yellow" onclick="drilldownUnified360Metric('BILL_DIST_PENDING')">
+          <div class="mini-kpi-card kc-yellow div-lock-hide-card" onclick="drilldownUnified360Metric('BILL_DIST_PENDING')">
             <span class="mini-kpi-lbl">Bill Dist Pend</span>
             <span class="mini-kpi-val" id="u360-bill-dist-pend">0</span>
           </div>
-          <div class="mini-kpi-card kc-purple" onclick="drilldownUnified360Metric('TOWER_BILLED_ENTRY_PENDING')" title="FOR_BILL DISTRIBUTION = TOWER, Billed Consumers with Entry Pending">
+          <div class="mini-kpi-card kc-purple div-lock-hide-card" onclick="drilldownUnified360Metric('TOWER_BILLED_ENTRY_PENDING')" title="FOR_BILL DISTRIBUTION = TOWER, Billed Consumers with Entry Pending">
             <span class="mini-kpi-lbl">Tower Billed Entry Pend</span>
             <span class="mini-kpi-val" id="u360-tower-billed-entry-pend">0</span>
           </div>
@@ -1619,7 +1634,7 @@
       </div>
 
       <!-- 3. METER MISMATCH AUDIT CARDS (MAIN & POLE) -->
-      <div class="unified-section-box">
+      <div class="unified-section-box" id="u360-mismatch-audit-section">
         <div class="unified-section-head" style="color:#b91c1c;">
           <span><i class="fa-solid fa-code-compare me-1"></i> Meter Mismatch Audit (Main Meter & Pole Meter)</span>
           <span style="font-size:10px; color:#64748b;">Click to Inspect Mismatch Consumers</span>
@@ -1662,10 +1677,10 @@
 
       <!-- 4. INTERACTIVE CHARTS GRID (MULTI-RING CHAKRAS + BILLING + EXCEPTIONS) -->
       <div class="charts-two-col">
-        <!-- Main Meter Multi-Stage Chakra -->
+        <!-- Main Meter Stage Breakdown (Horizontal Stacked Bar) -->
         <div class="chart-panel-box">
           <div class="unified-section-head" style="color:#1e40af;">
-            <span><i class="fa-solid fa-gauge me-1"></i> Main Meter Multi-Stage Chakra</span>
+            <span><i class="fa-solid fa-bars-staggered me-1"></i> Main Meter Stage Progress</span>
             <span id="u360-chakra-main-badge" style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:8px; font-size:10px;">0% Visited</span>
           </div>
           <div style="position:relative; height:280px;">
@@ -1673,10 +1688,10 @@
           </div>
         </div>
 
-        <!-- Pole Meter Multi-Stage Chakra -->
+        <!-- Pole Meter Stage Comparison (Grouped Bar) -->
         <div class="chart-panel-box">
           <div class="unified-section-head" style="color:#5b21b6;">
-            <span><i class="fa-solid fa-tower-cell me-1"></i> Pole Meter Multi-Stage Chakra (&ge;10 kW)</span>
+            <span><i class="fa-solid fa-tower-cell me-1"></i> Pole Meter Stage Progress (&ge;10 kW)</span>
             <span id="u360-chakra-pole-badge" style="background:#ede9fe; color:#5b21b6; padding:2px 8px; border-radius:8px; font-size:10px;">0% Visited</span>
           </div>
           <div style="position:relative; height:280px;">
@@ -1685,28 +1700,12 @@
         </div>
       </div>
 
-      <!-- Circle-Wise Percentage Comparison Chart (Visit %, MRI %, Load Survey %) -->
-      <div class="chart-panel-box" style="margin-bottom:14px;">
-        <div class="unified-section-head" style="color:#0f766e;">
-          <span><i class="fa-solid fa-chart-simple me-1"></i> Circle-Wise Percentage Comparison (Visit %, MRI % &amp; Load Survey %)</span>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:10px; color:#0f766e; font-weight:700;">Evaluated on Billable Base (%)</span>
-            <button type="button" onclick="downloadCirclePercentageChartPDF()" class="btn-orange-search" style="height:26px; font-size:10.5px; padding:0 10px;">
-              <i class="fa-solid fa-file-pdf"></i> Download Chart PDF
-            </button>
-          </div>
-        </div>
-        <div style="position:relative; height:270px;">
-          <canvas id="chart-u360-circle-pct-bar"></canvas>
-        </div>
-      </div>
-
       <div class="charts-two-col">
-        <!-- Division-wise Billing Status Stacked Bar -->
+        <!-- Division-wise Billing Performance (Line Trend) -->
         <div class="chart-panel-box">
           <div class="unified-section-head" style="color:#065f46;">
-            <span><i class="fa-solid fa-chart-column me-1"></i> Division-Wise Billing Performance</span>
-            <span style="font-size:10px; color:#059669;">Click Bar for List</span>
+            <span><i class="fa-solid fa-chart-line me-1"></i> Division-Wise Billing Performance</span>
+            <span style="font-size:10px; color:#059669;">Click Point for List</span>
           </div>
           <div style="position:relative; height:260px;">
             <canvas id="chart-u360-billing-bar"></canvas>
@@ -1716,45 +1715,12 @@
         <!-- Main Meter Rejection & Exception Breakdown -->
         <div class="chart-panel-box">
           <div class="unified-section-head" style="color:#9a3412;">
-            <span><i class="fa-solid fa-triangle-exclamation me-1"></i> Top Rejection & Field Exception Reasons</span>
+            <span><i class="fa-solid fa-triangle-exclamation me-1"></i> Rejection After MRI Breakdown</span>
             <span style="font-size:10px; color:#c2410c;">Click Bar for List</span>
           </div>
           <div style="position:relative; height:260px;">
             <canvas id="chart-u360-rejection-bar"></canvas>
           </div>
-        </div>
-      </div>
-
-      <!-- 5. ZONE / CIRCLE / DIVISION LIVE PERFORMANCE SUMMARY TABLE -->
-      <div class="report-table-card">
-        <div class="table-toolbar-top">
-          <span style="font-size:13px; font-weight:800; color:var(--text-primary);">
-            <i class="fa-solid fa-building-columns text-warning me-1"></i> Zone / Circle / Division Wise Live Performance Summary
-          </span>
-          <button type="button" class="btn-light-outline" onclick="exportDashboardSummaryPDF()" style="height:28px; font-size:11px;">
-            <i class="fa-solid fa-file-pdf text-danger"></i> Download Summary PDF
-          </button>
-        </div>
-        <div class="table-scroll-container" style="max-height:360px;">
-          <table class="data-grid" id="dashboard-summary-table">
-            <thead>
-              <tr>
-                <th>Zone</th>
-                <th>Circle</th>
-                <th>Division</th>
-                <th>Total Consumers</th>
-                <th>Billable</th>
-                <th>Not Billable</th>
-                <th>Main MRI Done</th>
-                <th>Main Exception</th>
-                <th>Visit Pending</th>
-                <th>Billed</th>
-                <th>Unbilled</th>
-                <th>Billed %</th>
-              </tr>
-            </thead>
-            <tbody id="dashboard-summary-tbody"></tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -2594,6 +2560,48 @@
     // =========================================================================
     var APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxoxQJKJndEVALkCIl22bYzphINCje5s3lDLgJ3rGOnT3VD1qCBVN-GnxCi4zaJxABf/exec";
 
+    // Universal Portal Config: Naye Zone/Circle/Letterhead ke liye sirf yahan badlav karein
+    var PORTAL_UNIVERSAL_CONFIG = {
+      discomName: "Dakshinanchal Vidyut Vitran Nigam Limited",
+      discomShort: "DVVNL",
+      companyName: "Sai Computers Ltd.",
+      defaultZoneName: "Firozabad Zone",
+      letterPrefix: "SCL/AGRA/2026-2027/",
+      defaultEmpCodes: {
+        "ANURAG SHAKYA": "AI066", "GAURAV SHAKYA": "AI761", "KAPIL KUMAR": "AI034",
+        "AKHILESH KUMAR": "AI030", "BRAJ KISHOR": "AI397", "GREESH KUMAR": "AI036",
+        "RAMAKANT": "AI048", "RITIK VERMA": "AI042", "SHASHANK KUMAR": "AI041",
+        "SHIVAM KUMAR": "AI043", "SUNIL KUMAR": "AI046", "VIVEK KUMAR": "AI044",
+        "GORVENDRA SINGH": "AI572", "KESHAV SHAKYA": "AI549", "LAXMIKANT": "AI531",
+        "OMKAR SINGH": "AI575", "PRADEEP KUMAR": "AJ187", "RANVEER SINGH": "AI528",
+        "SATENDRA SINGH": "AI569", "SHIV KUMAR": "AI762", "SHIVAM": "AJ097",
+        "SUNIL KUMAR VERMA": "AI553"
+      }
+    };
+
+    // Centralized Column Alias Map: Sheet header thoda badalne par bhi data automatically mil jayega
+    var COLUMN_ALIASES = {
+      accountNo: ["ACCOUNT NO", "ACCOUNT ID", "ACCTID", "CONSUMER NO"],
+      consumerName: ["CONSUMER-NAME", "CONSUMER NAME"],
+      mrName: ["VISIT LAST MONTH", "MR NAME", "METER READER"],
+      mrCode: ["MR CODE", "EMPLOYEE ID", "EMP ID", "USER_CODE"],
+      loadKw: ["LOAD IN KW", "LOAD_KW", "LOAD"],
+      lastMonthRemark: ["LAST_MONTH SITE REMARK", "LAST MONTH SITE REMARK"],
+      lastMonthPoleRemark: ["LAST_MONTH POLE SITE REMARK", "LAST MONTH POLE REMARK", "LAST_MONTH SITE REMARK POLE"]
+    };
+
+    function getAliasVal(uMapObj, aliasKey, fallback) {
+      var u = uMapObj || {};
+      var keys = COLUMN_ALIASES[aliasKey] || [];
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var nk = k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        var v = u[k] !== undefined ? u[k] : u[nk];
+        if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
+      }
+      return fallback !== undefined ? fallback : "";
+    }
+
     var cachedReportsConfig = [];
     var cachedDatabase = [];
     window.cachedRdgMap = {};
@@ -2742,6 +2750,10 @@
 
     // Dynamic Scope Resolver: Uses active filters (Sub-Div -> Div -> Circle -> Zone -> Dataset fallback)
     function getDynamicActiveScopeName(rowsList) {
+      var lockedDiv = "";
+      try { lockedDiv = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").trim(); } catch (e) {}
+      if (lockedDiv) return toProperCase(lockedDiv);
+
       if (selectedSubDivisions.length === 1) return toProperCase(selectedSubDivisions[0]);
       if (selectedSubDivisions.length > 1) return selectedSubDivisions.map(toProperCase).join(" & ");
 
@@ -2789,7 +2801,11 @@
         cleanBase.toLowerCase().startsWith(scope.toLowerCase()) ||
         cleanBase.toLowerCase().startsWith("all meter readers");
 
-      var prefix = hasExplicitScope ? cleanBase : (scope + " " + cleanBase);
+      var lockedDivTitle = "";
+      try { lockedDivTitle = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").trim(); } catch (e) {}
+      var lockedScopeLabel = lockedDivTitle ? toProperCase(lockedDivTitle) : scope;
+      var hasLockedPrefix = lockedDivTitle && cleanBase.toLowerCase().indexOf(lockedScopeLabel.toLowerCase()) === 0;
+      var prefix = hasLockedPrefix ? cleanBase : (lockedDivTitle ? (lockedScopeLabel + " " + cleanBase) : (hasExplicitScope ? cleanBase : (scope + " " + cleanBase)));
       var fullTitle = (prefix + " As On Date " + stamp).replace(/\s+/g, " ").trim();
       var safeFile = fullTitle.replace(/[^a-zA-Z0-9 -]/g, " ").replace(/\s+/g, " ").trim();
       return { scope: scope, timestamp: stamp, fullTitle: fullTitle, safeFileName: safeFile };
@@ -3087,8 +3103,18 @@
         margin: { top: 64, bottom: 30, left: 14, right: 14 },
         tableWidth: usableWidth,
         theme: "grid",
-        styles: { fontSize: 7.2, cellPadding: 3, halign: "center", valign: "middle", overflow: "linebreak" },
-        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold" }
+        styles: {
+          fontSize: 7.2,
+          cellPadding: 2.8,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak",
+          textColor: [15, 23, 42],
+          lineColor: [148, 163, 184],
+          lineWidth: 0.4
+        },
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 250, 252] }
       });
 
       applyUniversalDvvnlPdfHeaderFooter(doc, toProperCase(baseReportName), rowCount);
@@ -3170,13 +3196,9 @@
     ];
 
     function renderSidebarAndReportDropdown() {
-      var dd = document.getElementById("dynamic-report-type-select");
-      if (!dd) return;
-      var curVal = dd.value || "dashboard";
-
-      dd.innerHTML = `
-        <option value="dashboard" style="color:#0f172a; font-weight:700;">◈ Unified 360° Dashboard (Field + MRI Overview)</option>
-      `;
+      var curVal = (activeReportMeta && activeReportMeta.id)
+        ? activeReportMeta.id
+        : (activeAnalyticsMode || "dashboard");
 
       var blockedReportNames = [
         "EDC MAINPURI 5 KW & ABOVE UNBILLED MASTER REPORT (V153.0)",
@@ -3185,7 +3207,6 @@
         "VISITED METERS MRI AVAILABLE BUT NOT UPLOADED"
       ];
 
-      // दोनों (Dropdown और Sidebar Tree) के लिए एक ही क्रम की लिस्ट तैयार करें
       var allOrderedItems = [];
       mergedAnalyticsReports.forEach(function(ar) {
         allOrderedItems.push({ id: ar.id, name: ar.name });
@@ -3205,31 +3226,16 @@
         }
       });
 
-      // Dropdown में Sidebar जैसा ही Tree Structure (├── / └──) जोड़ें
-      var grpReportsTree = document.createElement("optgroup");
-      grpReportsTree.label = "▼ REPORTS";
-      grpReportsTree.style.backgroundColor = "#dbeafe";
-      grpReportsTree.style.color = "#1e3a8a";
-      grpReportsTree.style.fontWeight = "800";
-
-      allOrderedItems.forEach(function(item, idx) {
-        var isLast = (idx === allOrderedItems.length - 1);
-        var branchPrefix = isLast ? "  └──● " : "  ├──● ";
-        var opt = document.createElement("option");
-        opt.value = item.id;
-        opt.style.color = "#0f172a";
-        opt.style.backgroundColor = "#ffffff";
-        opt.style.fontWeight = "600";
-        opt.innerText = branchPrefix + item.name;
-        grpReportsTree.appendChild(opt);
-      });
-      dd.appendChild(grpReportsTree);
-      dd.value = curVal;
+      // Division-locked login mein Billing Summary, Unbilled Reports, Rejection, Non-MRI Main & Non-MRI Pole dikhayein
+      var divAllowedIds = ["an_billing_summary", "an_unbilled_list", "an_mri_rejection", "an_non_mri_main", "an_non_mri_pole"];
+      var finalTreeItems = isCurrentSessionDivLocked()
+        ? allOrderedItems.filter(function(it) { return divAllowedIds.indexOf(it.id) !== -1; })
+        : allOrderedItems;
 
       // Left Sidebar Tree-Line Sub-Menu
       var treeBox = document.getElementById("sidebar-reports-tree-list");
       if (treeBox) {
-        treeBox.innerHTML = allOrderedItems.map(function(item) {
+        treeBox.innerHTML = finalTreeItems.map(function(item) {
           var isAct = (curVal === item.id) ? " active" : "";
           return '<button type="button" class="sidebar-tree-item' + isAct + '" data-rpt-id="' + escapeHtml(item.id) + '" onclick="selectReportFromSidebarTree(\'' + escapeHtml(item.id) + '\', this)" title="' + escapeHtml(item.name) + '">' +
             '<span class="nav-item-text">' + escapeHtml(item.name) + '</span>' +
@@ -3252,6 +3258,7 @@
       var dd = document.getElementById("dynamic-report-type-select");
       if (dd) dd.value = rptId;
       handleReportTypeDropdownChange(rptId);
+      document.body.classList.remove("sidebar-mobile-open");
     }
 
     function hideAllWorkspaceViews() {
@@ -3329,10 +3336,6 @@
           `;
         } else if (mode === "rejection_analytics") {
           topExportMenu.innerHTML = `
-            <li><h6 class="dropdown-header text-uppercase fw-bold" style="font-size:10px;">Official Letterhead</h6></li>
-            <li><a class="dropdown-item fw-bold text-danger" href="javascript:void(0)" onclick="generateOfficialFieldExceptionLetter('PDF')"><i class="fa-solid fa-file-pdf me-2"></i>Official Letter PDF</a></li>
-            <li><a class="dropdown-item fw-bold text-primary" href="javascript:void(0)" onclick="generateOfficialFieldExceptionLetter('WORD')"><i class="fa-solid fa-file-word me-2"></i>Official Letter Word (.doc)</a></li>
-            <li><hr class="dropdown-divider"></li>
             <li><h6 class="dropdown-header text-uppercase fw-bold" style="font-size:10px;">Matrix &amp; Division Summaries</h6></li>
             <li><a class="dropdown-item fw-bold" style="color:#b45309;" href="javascript:void(0)" onclick="downloadTestDistSummaryPDF()"><i class="fa-solid fa-file-invoice me-2"></i>Test / Dist Matrix Summary PDF</a></li>
             <li><a class="dropdown-item fw-bold" style="color:#7c3aed;" href="javascript:void(0)" onclick="downloadRejectionPdfsByDivision()"><i class="fa-solid fa-layer-group me-2"></i>Division Wise Matrix PDFs</a></li>
@@ -3370,6 +3373,7 @@
 
     function switchWorkspaceView(viewName, navBtnElem) {
       document.querySelectorAll(".nav-menu-item").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".sidebar-tree-item").forEach(function(b) { b.classList.remove("active"); });
       if (navBtnElem) navBtnElem.classList.add("active");
       document.body.classList.remove("sidebar-mobile-open");
 
@@ -3391,7 +3395,7 @@
         if (liveCnt) liveCnt.style.display = "inline-block";
         if (expAct) expAct.style.display = "flex";
         if (dd) dd.value = "dashboard";
-        if (titleEl) titleEl.innerText = "Unified 360° Operations & MRI Dashboard";
+        if (titleEl) titleEl.innerText = "Dashboard";
         document.getElementById("dashboard-kpi-view").style.display = "block";
         renderUnified360Dashboard();
       } else if (viewName === "c360") {
@@ -3414,6 +3418,15 @@
         return r !== "OPERATOR";
       } catch (e) {
         return true;
+      }
+    }
+
+    function isCurrentSessionDivLocked() {
+      try {
+        var d = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").trim();
+        return d.length > 0;
+      } catch (e) {
+        return false;
       }
     }
 
@@ -3846,16 +3859,16 @@
         if (bar) bar.style.display = "flex";
       }
 
-      setFetchStep(10, "[STEP 1/6] Google Sheets Server se connection banaya ja raha hai (" + (isSilent ? "Background" : "Live Fetch") + (retryAttempt > 0 ? " - Retry #" + retryAttempt : "") + ")...", "INFO");
+      setFetchStep(10, "[1/6] Establishing secure connection with server (" + (isSilent ? "Background" : "Live Sync") + (retryAttempt > 0 ? " - Retry #" + retryAttempt : "") + ")...", "INFO");
 
       if (showProgressBar && !isSilent) {
         elapsedTimer = setInterval(function() {
           var sec = ((Date.now() - fetchStartMs) / 1000).toFixed(1);
-          if (txt) txt.innerText = "[STEP 2/6] VisiT_Data & RDG Packet download ho raha hai... (" + sec + "s)";
+          if (txt) txt.innerText = "[2/6] Downloading master dataset & RDG packet from server... (" + sec + "s)";
         }, 500);
       }
 
-      setFetchStep(25, "[STEP 2/6] VisiT_Data, RDG & Billing_Code ka data server se fetch ho raha hai...", "INFO");
+      setFetchStep(25, "[2/6] Requesting latest consumer, RDG, and reporting records from server...", "INFO");
 
       var controller = new AbortController();
       var timeoutId = setTimeout(function() { controller.abort(); }, 180000);
@@ -3882,7 +3895,7 @@
 
           var sizeKb = (rawText.length / 1024).toFixed(1);
           var dlSec = ((Date.now() - fetchStartMs) / 1000).toFixed(2);
-          setFetchStep(50, "[STEP 3/6] Data Packet Download Poora (" + sizeKb + " KB in " + dlSec + "s). JSON parse ho raha hai...", "OK");
+          setFetchStep(50, "[3/6] Server payload received (" + sizeKb + " KB in " + dlSec + "s). Parsing records...", "OK");
 
           var packet = JSON.parse(rawText);
           if (!packet || packet.error) throw new Error(packet ? packet.error : "Empty server response");
@@ -3893,7 +3906,7 @@
 
           var rdgCount = Object.keys(window.cachedRdgMap).length;
           var totalIncoming = (packet.rows && packet.rows.length) ? packet.rows.length : 0;
-          setFetchStep(68, "[STEP 4/6] " + totalIncoming + " Consumers (" + originalSheetHeadersList.length + " Columns) aur " + rdgCount + " RDG entries ko fast-index kiya ja raha hai...", "INFO");
+          setFetchStep(68, "[4/6] Indexing " + totalIncoming + " consumer profiles (" + originalSheetHeadersList.length + " fields) and " + rdgCount + " RDG records...", "INFO");
 
           if (packet.rows && packet.headers) {
             var hdrs = packet.headers;
@@ -3937,7 +3950,7 @@
             cachedDatabase = packet.rawDatabase || [];
           }
 
-          setFetchStep(85, "[STEP 5/6] Local Offline Cache (IndexedDB) mein data surakshit save kiya ja raha hai...", "INFO");
+          setFetchStep(85, "[5/6] Updating local cache for offline continuity...", "INFO");
 
           var now = new Date();
           var dPad = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getFullYear()).slice(-2);
@@ -3962,14 +3975,14 @@
           if (srcBadge) srcBadge.innerText = "LIVE (" + cachedDatabase.length + " ROWS)";
 
           var totalTimeSec = ((Date.now() - fetchStartMs) / 1000).toFixed(2);
-          setFetchStep(100, "[STEP 6/6 COMPLETED] Total " + cachedDatabase.length + " Consumers & Filters Ready (" + totalTimeSec + "s)!", "OK");
+          setFetchStep(100, "[6/6] Sync complete: " + cachedDatabase.length + " records ready (" + totalTimeSec + "s).", "OK");
           isCoreFetchInProgress = false;
 
           if (!isSilent) {
             announceAndShowSuccessPopup(
-              "Data Sync Completed!",
-              cachedDatabase.length + " Consumers ka fresh data " + totalTimeSec + "s mein load ho gaya hai.",
-              "डेटा सिंक सफलतापूर्वक पूरा हो गया है। कुल " + cachedDatabase.length + " उपभोक्ताओं का डेटा लोड हो चुका है।"
+              "Server Sync Complete",
+              "Latest data downloaded from server (" + cachedDatabase.length + " consumers).",
+              "Latest data downloaded from server."
             );
           }
           setTimeout(function() { if (bar) bar.style.display = "none"; }, 2500);
@@ -3998,10 +4011,19 @@
     // 6. CASCADING MULTI-SELECT FILTERS & FILTERED DATABASE ENGINE
     // =========================================================================
     function buildAllFilterPanels() {
+      var lockedDiv = "";
+      try { lockedDiv = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").trim().toUpperCase(); } catch (e) {}
+
+      var poolRows = (cachedDatabase || []).filter(function(row) {
+        if (!lockedDiv) return true;
+        var ix = row._idx || {};
+        return String(ix.d || "").trim().toUpperCase() === lockedDiv;
+      });
+
       var zSet = new Set(), cSet = new Set(), dSet = new Set(), sdSet = new Set(), catSet = new Set(), ctSet = new Set(), mrSet = new Set(), grpSet = new Set();
       var emSet = new Set(), fmSet = new Set(), epSet = new Set(), fpSet = new Set(), bsSet = new Set(), bdSet = new Set();
 
-      (cachedDatabase || []).forEach(function(row) {
+      poolRows.forEach(function(row) {
         var ix = row._idx || {};
         var u = row._uMap || row || {};
         var addClean = function(setObj, val) {
@@ -4040,7 +4062,52 @@
       setupSingleFilterPanel("panel-fpole", Array.from(fpSet).sort(), "fpole");
       setupSingleFilterPanel("panel-bstat", Array.from(bsSet).sort(), "bstat");
       setupSingleFilterPanel("panel-bdate", Array.from(bdSet).sort(), "bdate");
+      applyDivisionLockAutoFilters();
       updateFilterAnchorLabels();
+    }
+
+    function applyDivisionLockAutoFilters() {
+      var lockedDiv = "";
+      try { lockedDiv = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").trim().toUpperCase(); } catch (e) {}
+      if (!lockedDiv) return;
+
+      var zoneSet = new Set(), circleSet = new Set(), divSet = new Set();
+      (cachedDatabase || []).forEach(function(row) {
+        var ix = row._idx || {};
+        if (String(ix.d || "").trim().toUpperCase() === lockedDiv) {
+          if (ix.z) zoneSet.add(String(ix.z).trim().toUpperCase());
+          if (ix.c) circleSet.add(String(ix.c).trim().toUpperCase());
+          if (ix.d) divSet.add(String(ix.d).trim().toUpperCase());
+        }
+      });
+
+      var syncPanelToValues = function(panelId, code, valSet) {
+        var panel = document.getElementById(panelId);
+        if (!panel || valSet.size === 0) return;
+        var allChk = document.getElementById("chk-" + code + "-all");
+        if (allChk) allChk.checked = false;
+        panel.querySelectorAll('input[type="checkbox"]:not([id$="-all"])').forEach(function(inp) {
+          inp.checked = valSet.has(String(inp.value || "").trim().toUpperCase());
+        });
+      };
+
+      selectedZones = Array.from(zoneSet);
+      selectedCircles = Array.from(circleSet);
+      selectedDivisions = Array.from(divSet);
+
+      syncPanelToValues("panel-zone", "zone", zoneSet);
+      syncPanelToValues("panel-circle", "circle", circleSet);
+      syncPanelToValues("panel-div", "div", divSet);
+
+      ["panel-zone", "panel-circle", "panel-div"].forEach(function(pId) {
+        var pEl = document.getElementById(pId);
+        if (!pEl) return;
+        pEl.querySelectorAll('input[type="checkbox"]').forEach(function(inp) {
+          inp.disabled = true;
+        });
+      });
+
+      renderActiveFilterChips();
     }
 
     function setupSingleFilterPanel(panelId, array, typeCode) {
@@ -4123,13 +4190,19 @@
       }
       renderActiveFilterChips();
       updateFilterAnchorLabels();
-      triggerInstantSearchFilter();
+      clearTimeout(window._filterDebounceTimer);
+      window._filterDebounceTimer = setTimeout(function() {
+        triggerInstantSearchFilter();
+      }, 180);
     }
 
     function rebuildCascadingChildPanels(changedLevel) {
+      var lockedDiv = "";
+      try { lockedDiv = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").trim().toUpperCase(); } catch (e) {}
       var cSet = new Set(), dSet = new Set(), sdSet = new Set(), mrSet = new Set();
       (cachedDatabase || []).forEach(function(row) {
         var ix = row._idx || {};
+        if (lockedDiv && String(ix.d || "").trim().toUpperCase() !== lockedDiv) return;
         if (selectedZones.length > 0 && selectedZones.indexOf(ix.z) === -1) return;
         if (ix.c && !["-", "NAN", "NULL", "BLANK"].includes(ix.c)) cSet.add(ix.c);
 
@@ -4388,31 +4461,49 @@
 
     function getFilteredBaseRows() {
       var q = (document.getElementById("live-search-input") ? document.getElementById("live-search-input").value : "").trim().toUpperCase();
+      var lockedDiv = "";
+      try { lockedDiv = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").toUpperCase().trim(); } catch (e) {}
+      var zSet = selectedZones.length ? new Set(selectedZones) : null;
+      var cSet = selectedCircles.length ? new Set(selectedCircles) : null;
+      var dSet = lockedDiv ? new Set([lockedDiv]) : (selectedDivisions.length ? new Set(selectedDivisions) : null);
+      var sdSet = selectedSubDivisions.length ? new Set(selectedSubDivisions) : null;
+      var tSet = selectedTypes.length ? new Set(selectedTypes) : null;
+      var ctSet = selectedConsumerTypes.length ? new Set(selectedConsumerTypes) : null;
+      var mrSet = selectedReaders.length ? new Set(selectedReaders) : null;
+      var gSet = selectedGroups.length ? new Set(selectedGroups) : null;
+      var emSet = selectedExMain.length ? new Set(selectedExMain) : null;
+      var fmSet = selectedFinalMain.length ? new Set(selectedFinalMain) : null;
+      var epSet = selectedExPole.length ? new Set(selectedExPole) : null;
+      var fpSet = selectedFinalPole.length ? new Set(selectedFinalPole) : null;
+      var bsSet = selectedBillingStatus.length ? new Set(selectedBillingStatus) : null;
+      var bdSet = selectedBilledDates.length ? new Set(selectedBilledDates) : null;
+
+      var db = cachedDatabase || [];
       var out = [];
-      for (var i = 0; i < (cachedDatabase || []).length; i++) {
-        var row = cachedDatabase[i];
+      for (var i = 0; i < db.length; i++) {
+        var row = db[i];
         var ix = row._idx || {};
-        var u = row._uMap || row || {};
         if (q && row._searchBlob && row._searchBlob.indexOf(q) === -1) continue;
 
-        if (selectedZones.length > 0 && selectedZones.indexOf(ix.z) === -1) continue;
-        if (selectedCircles.length > 0 && selectedCircles.indexOf(ix.c) === -1) continue;
-        if (selectedDivisions.length > 0 && selectedDivisions.indexOf(ix.d) === -1) continue;
-        if (selectedSubDivisions.length > 0 && selectedSubDivisions.indexOf(ix.sd) === -1) continue;
-        if (selectedTypes.length > 0 && selectedTypes.indexOf(ix.lmv) === -1) continue;
-        if (selectedConsumerTypes.length > 0 && selectedConsumerTypes.indexOf(ix.ct) === -1) continue;
-        if (selectedReaders.length > 0) {
-          var rowMrNorm = String(ix.mr || u["VISIT LAST MONTH"] || u["MR NAME"] || "").replace(/\s+/g, " ").trim().toUpperCase();
-          if (selectedReaders.indexOf(rowMrNorm) === -1) continue;
-        }
-        if (selectedGroups.length > 0 && selectedGroups.indexOf(ix.lg) === -1) continue;
+        if (zSet && !zSet.has(ix.z)) continue;
+        if (cSet && !cSet.has(ix.c)) continue;
+        if (dSet && !dSet.has(ix.d)) continue;
+        if (sdSet && !sdSet.has(ix.sd)) continue;
+        if (tSet && !tSet.has(ix.lmv)) continue;
+        if (ctSet && !ctSet.has(ix.ct)) continue;
+        if (gSet && !gSet.has(ix.lg)) continue;
 
-        if (selectedExMain.length > 0 && selectedExMain.indexOf(String(u["EXCEPTION TYPE (MAIN METER)"] || u["EXCEPTION TYPE"] || "").trim().toUpperCase()) === -1) continue;
-        if (selectedFinalMain.length > 0 && selectedFinalMain.indexOf(String(u["FINAL_MAIN_METER_SITE_REMARK"] || u["SITE REMARK"] || "").trim().toUpperCase()) === -1) continue;
-        if (selectedExPole.length > 0 && selectedExPole.indexOf(String(u["EXCEPTION TYPE (POLE METER)"] || "").trim().toUpperCase()) === -1) continue;
-        if (selectedFinalPole.length > 0 && selectedFinalPole.indexOf(String(u["FINAL_POLE_METER_SITE_REMARK"] || u["SITE REMARK (POLE)"] || "").trim().toUpperCase()) === -1) continue;
-        if (selectedBillingStatus.length > 0 && selectedBillingStatus.indexOf(String(u["BILLING STATUS"] || u["FINAL BILLING TAG"] || "").trim().toUpperCase()) === -1) continue;
-        if (selectedBilledDates.length > 0 && selectedBilledDates.indexOf(String(u["BILLED DATE"] || u["BILL_DATE"] || "").split(" ")[0].trim().toUpperCase()) === -1) continue;
+        var u = row._uMap || row;
+        if (mrSet) {
+          var rowMrNorm = String(ix.mr || u["VISIT LAST MONTH"] || u["MR NAME"] || "").replace(/\s+/g, " ").trim().toUpperCase();
+          if (!mrSet.has(rowMrNorm)) continue;
+        }
+        if (emSet && !emSet.has(String(u["EXCEPTION TYPE (MAIN METER)"] || u["EXCEPTION TYPE"] || "").trim().toUpperCase())) continue;
+        if (fmSet && !fmSet.has(String(u["FINAL_MAIN_METER_SITE_REMARK"] || u["SITE REMARK"] || "").replace(/\s+/g, " ").trim().toUpperCase())) continue;
+        if (epSet && !epSet.has(String(u["EXCEPTION TYPE (POLE METER)"] || "").replace(/\s+/g, " ").trim().toUpperCase())) continue;
+        if (fpSet && !fpSet.has(String(u["FINAL_POLE_METER_SITE_REMARK"] || u["SITE REMARK (POLE)"] || "").replace(/\s+/g, " ").trim().toUpperCase())) continue;
+        if (bsSet && !bsSet.has(String(u["BILLING STATUS"] || u["FINAL BILLING TAG"] || "").trim().toUpperCase())) continue;
+        if (bdSet && !bdSet.has(String(u["BILLED DATE"] || u["BILL_DATE"] || "").split(" ")[0].trim().toUpperCase())) continue;
 
         out.push(row);
       }
@@ -4705,6 +4796,24 @@
       setT("u360-pm-lm-fv-make", s.pmLmFvMake.toLocaleString());
       setT("u360-pm-sai-fv", s.pmSaiFv.toLocaleString());
 
+      var isDivLockedDash = isCurrentSessionDivLocked();
+      var mismatchSec = document.getElementById("u360-mismatch-audit-section");
+      if (mismatchSec) mismatchSec.style.display = isDivLockedDash ? "none" : "block";
+      var morningBtn = document.getElementById("btn-copy-morning-digest");
+      var divDigestBtn = document.getElementById("btn-copy-division-digest");
+      var dailyTargetStrip = document.getElementById("u360-daily-target-strip");
+      if (morningBtn) morningBtn.style.display = isDivLockedDash ? "none" : "inline-flex";
+      if (divDigestBtn) divDigestBtn.style.display = isDivLockedDash ? "none" : "inline-flex";
+      if (dailyTargetStrip) dailyTargetStrip.style.display = isDivLockedDash ? "none" : "flex";
+
+      var mrPanelEl = document.getElementById("panel-mr");
+      if (mrPanelEl && mrPanelEl.parentElement) {
+        mrPanelEl.parentElement.style.display = isDivLockedDash ? "none" : "flex";
+      }
+      document.querySelectorAll("#dashboard-kpi-view .div-lock-hide-card").forEach(function(card) {
+        card.style.display = isDivLockedDash ? "none" : "flex";
+      });
+
       window._lastDashboardStatsObj = s;
       updateDailyTargetStrip(s);
       updateDashboardDataHealthBadge(rows);
@@ -4882,7 +4991,7 @@
     function renderUnified360Charts(s) {
       if (typeof Chart === "undefined") return;
 
-      // 1. Main Chakra
+      // 1. Main Meter Stage Progress (Horizontal Stacked Bar)
       if (u360Charts.mainChakra) u360Charts.mainChakra.destroy();
       var cMain = document.getElementById("chart-u360-main-chakra");
       var mVisTot = s.visitDone + s.visitPending;
@@ -4891,32 +5000,48 @@
 
       if (cMain) {
         u360Charts.mainChakra = new Chart(cMain, {
-          type: "doughnut",
+          type: "bar",
           data: {
-            labels: ["Visit Done", "Visit Pending", "MRI Upload Done", "MRI Upload Pend", "Survey Done", "Survey Pend"],
+            labels: ["Visit", "MRI Upload", "Load Survey"],
             datasets: [
-              { data: [s.visitDone, s.visitPending], backgroundColor: ["#2563eb", "#f97316"], borderWidth: 2, borderColor: "#ffffff" },
-              { data: [s.mainMriUpload, s.mainMriUploadPend], backgroundColor: ["#10b981", "#ef4444"], borderWidth: 2, borderColor: "#ffffff" },
-              { data: [s.mainSurveyAvail, s.mainSurveyPend], backgroundColor: ["#06b6d4", "#eab308"], borderWidth: 2, borderColor: "#ffffff" }
+              {
+                label: "Done / Available",
+                data: [s.visitDone, s.mainMriUpload, s.mainSurveyAvail],
+                backgroundColor: "#0f766e",
+                borderRadius: 4
+              },
+              {
+                label: "Pending",
+                data: [s.visitPending, s.mainMriUploadPend, s.mainSurveyPend],
+                backgroundColor: "#f59e0b",
+                borderRadius: 4
+              }
             ]
           },
           options: {
+            indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
-            cutout: "30%",
             onClick: function(evt, els) {
               if (!els || !els.length) return;
-              var ds = els[0].datasetIndex, ix = els[0].index;
-              if (ds === 0) drilldownUnified360Metric(ix === 0 ? "VISIT_DONE" : "VISIT_PENDING");
-              else if (ds === 1) drilldownUnified360Metric(ix === 0 ? "MAIN_MRI_UPLOAD" : "MAIN_MRI_UPLOAD_PENDING");
-              else drilldownUnified360Metric(ix === 0 ? "MAIN_SURVEY_AVAIL" : "MAIN_SURVEY_PENDING");
+              var barIdx = els[0].index;
+              var isDone = els[0].datasetIndex === 0;
+              if (barIdx === 0) drilldownUnified360Metric(isDone ? "VISIT_DONE" : "VISIT_PENDING");
+              else if (barIdx === 1) drilldownUnified360Metric(isDone ? "MAIN_MRI_UPLOAD" : "MAIN_MRI_UPLOAD_PENDING");
+              else drilldownUnified360Metric(isDone ? "MAIN_SURVEY_AVAIL" : "MAIN_SURVEY_PENDING");
             },
-            plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 9.5, weight: "bold" } } } }
+            scales: {
+              x: { stacked: true, beginAtZero: true, ticks: { font: { size: 10, weight: "bold" } } },
+              y: { stacked: true, grid: { display: false }, ticks: { font: { size: 11, weight: "bold" } } }
+            },
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10, weight: "bold" } } }
+            }
           }
         });
       }
 
-      // 2. Pole Chakra
+      // 2. Pole Meter Stage Progress (Horizontal Stacked Bar - Same Style as Main, Different Colors)
       if (u360Charts.poleChakra) u360Charts.poleChakra.destroy();
       var cPole = document.getElementById("chart-u360-pole-chakra");
       var pVisTot = s.poleVisitDone + s.poleVisitPend;
@@ -4925,152 +5050,147 @@
 
       if (cPole) {
         u360Charts.poleChakra = new Chart(cPole, {
-          type: "doughnut",
-          data: {
-            labels: ["Pole Visit Done", "Pole Visit Pend", "Pole MRI Upload", "Pole Upload Pend", "Pole Survey Done", "Pole Survey Pend"],
-            datasets: [
-              { data: [s.poleVisitDone, s.poleVisitPend], backgroundColor: ["#7c3aed", "#f97316"], borderWidth: 2, borderColor: "#ffffff" },
-              { data: [s.poleMriUpload, s.poleMriUploadPend], backgroundColor: ["#10b981", "#ef4444"], borderWidth: 2, borderColor: "#ffffff" },
-              { data: [s.poleSurveyAvail, s.poleSurveyPend], backgroundColor: ["#0284c7", "#eab308"], borderWidth: 2, borderColor: "#ffffff" }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: "30%",
-            onClick: function(evt, els) {
-              if (!els || !els.length) return;
-              var ds = els[0].datasetIndex, ix = els[0].index;
-              if (ds === 0) drilldownUnified360Metric(ix === 0 ? "POLE_VISIT_DONE" : "POLE_VISIT_PENDING");
-              else if (ds === 1) drilldownUnified360Metric(ix === 0 ? "POLE_MRI_UPLOAD" : "POLE_MRI_UPLOAD_PENDING");
-              else drilldownUnified360Metric(ix === 0 ? "POLE_SURVEY_DONE" : "POLE_SURVEY_MISSING");
-            },
-            plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 9.5, weight: "bold" } } } }
-          }
-        });
-      }
-
-      // 3. Division Billing Bar
-      if (u360Charts.billingBar) u360Charts.billingBar.destroy();
-      var cBill = document.getElementById("chart-u360-billing-bar");
-      var dKeys = Object.keys(s.divSummary).sort();
-      var dLabels = dKeys.map(function(k) { return s.divSummary[k].div; });
-
-      if (cBill) {
-        u360Charts.billingBar = new Chart(cBill, {
           type: "bar",
           data: {
-            labels: dLabels.length > 0 ? dLabels : ["No Data"],
+            labels: ["Pole Visit", "Pole MRI Upload", "Pole Survey"],
             datasets: [
-              { label: "Billed", data: dKeys.map(function(k) { return s.divSummary[k].billed; }), backgroundColor: "#16a34a", borderRadius: 4 },
-              { label: "Unbilled", data: dKeys.map(function(k) { return s.divSummary[k].unbilled; }), backgroundColor: "#ef4444", borderRadius: 4 },
-              { label: "MRI Done", data: dKeys.map(function(k) { return s.divSummary[k].mri; }), backgroundColor: "#2563eb", borderRadius: 4 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            onClick: function(evt, els) {
-              if (!els || !els.length) return;
-              var divName = dLabels[els[0].index];
-              var dsIdx = els[0].datasetIndex;
-              if (!divName || divName === "No Data") return;
-              var modeTag = dsIdx === 0 ? "BILLED" : (dsIdx === 1 ? "UNBILLED" : "MRI_DONE");
-              var filtered = getFilteredBaseRows().filter(function(r) {
-                var u = r._uMap || r || {};
-                if (toProperCase(u["DIVISION"] || "") !== divName) return false;
-                var mEx = String(u["EXCEPTION TYPE (MAIN METER)"] || "").trim().toUpperCase();
-                if (NOT_BILLABLE_EX_SET.indexOf(mEx) !== -1) return false;
-                var bs = String(u["BILLING STATUS"] || u["FINAL BILLING TAG"] || "").trim().toUpperCase();
-                var isB = (bs === "BILLED" || bs.startsWith("BILLED")) && !bs.includes("UNBILLED");
-                if (modeTag === "BILLED") return isB;
-                if (modeTag === "UNBILLED") return !isB;
-                return mEx === "MRI" || isTrueVal(u["IS MRI AVAILABLE (MAIN METER)"]);
-              });
-              openDrilldownWithRows(divName + " - " + modeTag.replace("_", " "), filtered, "MAIN");
-            },
-            scales: { x: { grid: { display: false } }, y: { beginAtZero: true } },
-            plugins: { legend: { position: "top", labels: { boxWidth: 11, font: { size: 10, weight: "bold" } } } }
-          }
-        });
-      }
-
-      // 3B. Circle-Wise Percentage Comparison Chart (Visit %, MRI %, Load Survey %)
-      if (u360Charts.circlePctBar) u360Charts.circlePctBar.destroy();
-      var cCirPct = document.getElementById("chart-u360-circle-pct-bar");
-      var cirKeys = Object.keys(s.circlePctStats || {}).sort();
-      var cirLabels = cirKeys.map(function(k) { return s.circlePctStats[k].label; });
-      var visitPctArr = cirKeys.map(function(k) {
-        var st = s.circlePctStats[k];
-        return st.billable > 0 ? Number(((st.visited / st.billable) * 100).toFixed(1)) : 0;
-      });
-      var mriPctArr = cirKeys.map(function(k) {
-        var st = s.circlePctStats[k];
-        return st.billable > 0 ? Number(((st.mriDone / st.billable) * 100).toFixed(1)) : 0;
-      });
-      var surveyPctArr = cirKeys.map(function(k) {
-        var st = s.circlePctStats[k];
-        return st.billable > 0 ? Number(((st.surveyAvail / st.billable) * 100).toFixed(1)) : 0;
-      });
-
-      window._lastCirclePctChartSummary = cirKeys.map(function(k, idx) {
-        var st = s.circlePctStats[k];
-        return {
-          circle: st.label,
-          billable: st.billable,
-          visited: st.visited,
-          visitPct: visitPctArr[idx] + "%",
-          mriDone: st.mriDone,
-          mriPct: mriPctArr[idx] + "%",
-          surveyAvail: st.surveyAvail,
-          surveyPct: surveyPctArr[idx] + "%"
-        };
-      });
-
-      if (cCirPct) {
-        u360Charts.circlePctBar = new Chart(cCirPct, {
-          type: "bar",
-          data: {
-            labels: cirLabels.length > 0 ? cirLabels : ["No Circle Data"],
-            datasets: [
-              { label: "Visit %", data: visitPctArr, backgroundColor: "#2563eb", borderRadius: 5 },
-              { label: "MRI %", data: mriPctArr, backgroundColor: "#16a34a", borderRadius: 5 },
-              { label: "Load Survey %", data: surveyPctArr, backgroundColor: "#ea580c", borderRadius: 5 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: { grid: { display: false }, ticks: { font: { size: 11, weight: "bold" } } },
-              y: {
-                beginAtZero: true,
-                max: 100,
-                ticks: {
-                  callback: function(val) { return val + "%"; },
-                  font: { size: 10, weight: "bold" }
-                }
+              {
+                label: "Done / Available",
+                data: [s.poleVisitDone, s.poleMriUpload, s.poleSurveyAvail],
+                backgroundColor: "#6d28d9",
+                borderRadius: 4
+              },
+              {
+                label: "Pending",
+                data: [s.poleVisitPend, s.poleMriUploadPend, s.poleSurveyPend],
+                backgroundColor: "#ec4899",
+                borderRadius: 4
               }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: function(evt, els) {
+              if (!els || !els.length) return;
+              var barIdx = els[0].index;
+              var isDone = els[0].datasetIndex === 0;
+              if (barIdx === 0) drilldownUnified360Metric(isDone ? "POLE_VISIT_DONE" : "POLE_VISIT_PENDING");
+              else if (barIdx === 1) drilldownUnified360Metric(isDone ? "POLE_MRI_UPLOAD" : "POLE_MRI_UPLOAD_PENDING");
+              else drilldownUnified360Metric(isDone ? "POLE_SURVEY_DONE" : "POLE_SURVEY_MISSING");
+            },
+            scales: {
+              x: { stacked: true, beginAtZero: true, ticks: { font: { size: 10, weight: "bold" } } },
+              y: { stacked: true, grid: { display: false }, ticks: { font: { size: 11, weight: "bold" } } }
             },
             plugins: {
-              legend: { position: "top", labels: { boxWidth: 12, font: { size: 11, weight: "bold" } } },
-              tooltip: {
-                callbacks: {
-                  label: function(ctx) {
-                    var row = (window._lastCirclePctChartSummary || [])[ctx.dataIndex];
-                    if (!row) return ctx.dataset.label + ": " + ctx.parsed.y + "%";
-                    if (ctx.datasetIndex === 0) return "Visit %: " + ctx.parsed.y + "% (" + row.visited + "/" + row.billable + ")";
-                    if (ctx.datasetIndex === 1) return "MRI %: " + ctx.parsed.y + "% (" + row.mriDone + "/" + row.billable + ")";
-                    return "Load Survey %: " + ctx.parsed.y + "% (" + row.surveyAvail + "/" + row.mriDone + ")";
-                  }
-                }
-              }
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10, weight: "bold" } } }
             }
           }
         });
       }
 
-      // 4. Rejection Reasons Bar
+      // 3. Billing Performance (Direct 5-Line Comparison starting from 0 -> Exact Value)
+      if (u360Charts.billingBar) u360Charts.billingBar.destroy();
+      var cBill = document.getElementById("chart-u360-billing-bar");
+
+      if (cBill) {
+        var bVal = s.billable;
+        var vVal = Math.max(0, s.billable - s.visitPending);
+        var mVal = s.mainMriDone;
+        var blVal = s.billed;
+        var unVal = s.unbilled;
+
+        u360Charts.billingBar = new Chart(cBill, {
+          type: "line",
+          data: {
+            labels: ["0", "Current Count"],
+            datasets: [
+              {
+                label: "Billable (" + bVal + ")",
+                data: [0, bVal],
+                borderColor: "#334155",
+                backgroundColor: "transparent",
+                fill: false,
+                tension: 0,
+                borderWidth: 2,
+                pointRadius: 3.5,
+                pointHoverRadius: 6,
+                pointBackgroundColor: "#334155"
+              },
+              {
+                label: "Visit Done (" + vVal + ")",
+                data: [0, vVal],
+                borderColor: "#0f766e",
+                backgroundColor: "transparent",
+                fill: false,
+                tension: 0,
+                borderWidth: 2,
+                pointRadius: 3.5,
+                pointHoverRadius: 6,
+                pointBackgroundColor: "#0f766e"
+              },
+              {
+                label: "MRI Done (" + mVal + ")",
+                data: [0, mVal],
+                borderColor: "#2563eb",
+                backgroundColor: "transparent",
+                fill: false,
+                tension: 0,
+                borderWidth: 2,
+                pointRadius: 3.5,
+                pointHoverRadius: 6,
+                pointBackgroundColor: "#2563eb"
+              },
+              {
+                label: "Billed (" + blVal + ")",
+                data: [0, blVal],
+                borderColor: "#16a34a",
+                backgroundColor: "transparent",
+                fill: false,
+                tension: 0,
+                borderWidth: 2,
+                pointRadius: 3.5,
+                pointHoverRadius: 6,
+                pointBackgroundColor: "#16a34a"
+              },
+              {
+                label: "Unbilled (" + unVal + ")",
+                data: [0, unVal],
+                borderColor: "#ef4444",
+                backgroundColor: "transparent",
+                fill: false,
+                tension: 0,
+                borderWidth: 2,
+                pointRadius: 3.5,
+                pointHoverRadius: 6,
+                pointBackgroundColor: "#ef4444"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "nearest", intersect: false },
+            onClick: function(evt, els) {
+              if (!els || !els.length) return;
+              var dsIdx = els[0].datasetIndex;
+              var metricMap = ["BILLABLE", "VISIT_DONE", "MAIN_MRI_DONE", "BILLED", "UNBILLED"];
+              drilldownUnified360Metric(metricMap[dsIdx]);
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } },
+              y: { beginAtZero: true, grid: { color: "rgba(148, 163, 184, 0.25)" }, ticks: { font: { size: 10, weight: "bold" } } }
+            },
+            plugins: {
+              legend: { position: "top", labels: { boxWidth: 11, usePointStyle: true, font: { size: 10, weight: "bold" } } }
+            }
+          }
+        });
+      }
+
+      // 4. Rejection After MRI Breakdown (Clean Horizontal Bar Chart)
       if (u360Charts.rejectionBar) u360Charts.rejectionBar.destroy();
       var cRej = document.getElementById("chart-u360-rejection-bar");
       var rKeys = Object.keys(s.rejReasonCounts).sort(function(a, b) { return s.rejReasonCounts[b] - s.rejReasonCounts[a]; }).slice(0, 8);
@@ -5084,10 +5204,12 @@
               label: "Consumers",
               data: rKeys.length > 0 ? rKeys.map(function(k) { return s.rejReasonCounts[k]; }) : [0],
               backgroundColor: "#ea580c",
-              borderRadius: 4
+              borderRadius: 5,
+              barThickness: 18
             }]
           },
           options: {
+            indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
             onClick: function(evt, els) {
@@ -5095,7 +5217,10 @@
               var lbl = rKeys[els[0].index];
               if (lbl) drilldownUnified360Metric("REJ_REASON:" + lbl);
             },
-            scales: { x: { grid: { display: false }, ticks: { font: { size: 9, weight: "bold" } } }, y: { beginAtZero: true } },
+            scales: {
+              x: { beginAtZero: true, grid: { color: "rgba(148, 163, 184, 0.2)" }, ticks: { font: { size: 10, weight: "bold" } } },
+              y: { grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } }
+            },
             plugins: { legend: { display: false } }
           }
         });
@@ -5299,7 +5424,7 @@
       doc.setFont("helvetica", "bold");
       doc.setFontSize(9.5);
       doc.setTextColor(15, 23, 42);
-      doc.text("Dakshinanchal Vidyut Vitran Nigam Limited — Unified 360° Dashboard", padX + 62, 22);
+      doc.text("Dakshinanchal Vidyut Vitran Nigam Limited — Dashboard", padX + 62, 22);
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.5);
@@ -5418,9 +5543,9 @@
 
       // Crisp High-DPI Chart Rendering (3x Upscaled Sharp Canvas for Zero Blur in PDF)
       var chartConfigs = [
-        { id: "chart-u360-main-chakra", label: "Main Meter Chakra" },
-        { id: "chart-u360-pole-chakra", label: "Pole Meter Chakra" },
-        { id: "chart-u360-billing-bar", label: "Division Billing" },
+        { id: "chart-u360-main-chakra", label: "Main Meter Stage Overview" },
+        { id: "chart-u360-pole-chakra", label: "Pole Meter Stage Progress" },
+        { id: "chart-u360-billing-bar", label: "Division Billing Trend" },
         { id: "chart-u360-rejection-bar", label: "Rejection & Exception" }
       ];
 
@@ -6543,7 +6668,6 @@
       "MRI DONE": { exTag: "MRI", status: "Billable", divTag: "" },
       "COMMUNICATION ERROR": { exTag: "Manual", status: "Billable", divTag: "TEST_DIV" },
       "PAYJAL (UNMETERD)": { exTag: "Inactive", status: "Not-Billable", divTag: "DIST_DIV" },
-      "PAYJAL (UNMETERED)": { exTag: "Inactive", status: "Not-Billable", divTag: "DIST_DIV" },
       "METER LEAD/SENSOR FAULTY": { exTag: "Manual", status: "Billable", divTag: "TEST_DIV" },
       "METER LEAD / SENSOR FAULTY": { exTag: "Manual", status: "Billable", divTag: "TEST_DIV" },
       "NO USE OF SUPPLY AT SITE (STW OR PAYJAL)": { exTag: "None", status: "Not-Billable", divTag: "DIST_DIV" },
@@ -7004,7 +7128,7 @@
       });
 
       // Main Meter ke Neeche Note: Not Billable Site Remark Wise Bifurcation
-      var curY = doc.lastAutoTable.finalY + 6;
+      var curY = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : 120) + 6;
       var mainNoteLine = "Note (Main Meter Not-Billable Site Remark Wise Bifurcation - Total: " + st.mainNotBillTotal + "):  " + formatNoteText(st.mainNotBillMap);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.2);
@@ -7358,21 +7482,49 @@
         }
       }
 
+      var isSingleMainPoleCol = (mode !== "main_pole_site_remark");
       if (thead) {
-        thead.innerHTML = `<tr>
-          <th>Sr. No.</th><th>Circle</th><th>Division</th><th>Account No</th><th>ST/LMV</th>
-          <th style="text-align:left;">Consumer Name</th><th style="text-align:left;">Address</th><th>Load In kW</th>
-          <th>Visit Date</th><th>Site Meter Number/Make/MF</th><th style="text-align:left;">Site Remark (Main)</th>
-          <th>Is MRI Available (Main)</th><th>Site Pole Meter Number/Make/MF</th><th style="text-align:left;">Site Remark (Pole)</th>
-          <th>Is MRI Available (Pole)</th>
-        </tr>`;
+        thead.innerHTML = isSingleMainPoleCol
+          ? `<tr>
+              <th>Sr. No.</th><th>Meter Scope</th><th>Circle</th><th>Division</th><th>Account No</th><th>ST/LMV</th>
+              <th style="text-align:left;">Consumer Name</th><th style="text-align:left;">Address</th><th>Load In kW</th>
+              <th>Visit Date</th><th>Site Meter Number/Make/MF</th><th style="text-align:left;">Site Remark / Exception</th>
+              <th>Is MRI Available</th>
+            </tr>`
+          : `<tr>
+              <th>Sr. No.</th><th>Circle</th><th>Division</th><th>Account No</th><th>ST/LMV</th>
+              <th style="text-align:left;">Consumer Name</th><th style="text-align:left;">Address</th><th>Load In kW</th>
+              <th>Visit Date</th><th>Site Meter Number/Make/MF</th><th style="text-align:left;">Site Remark (Main)</th>
+              <th>Is MRI Available (Main)</th><th>Site Pole Meter Number/Make/MF</th><th style="text-align:left;">Site Remark (Pole)</th>
+              <th>Is MRI Available (Pole)</th>
+            </tr>`;
       }
 
-      var extraNoticeRej = (displayed.length > 500)
-        ? `<tr><td colspan="15" style="padding:10px; background:#fff7ed; color:#9a3412; font-weight:800;">Showing Top 500 of ${displayed.length} Rows in Table for Fast Performance (All ${displayed.length} Rows will be included in Excel / PDF Export)</td></tr>`
-        : "";
+      var colSpanRej = isSingleMainPoleCol ? 13 : 15;
+      var extraNoticeRej = "";
       tbody.innerHTML = displayed.length > 0
-        ? (displayed.slice(0, 500).map(function(item, idx) {
+        ? (displayed.map(function(item, idx) {
+          if (isSingleMainPoleCol) {
+            var isPoleRow = (item.meterScope === "Pole Meter");
+            var mtrComboSingle = isPoleRow ? item.poleMtrCombo : item.mainMtrCombo;
+            var remSingle = isPoleRow ? item.siteRemarkPole : item.siteRemarkMain;
+            var mriSingle = isPoleRow ? item.isMriPole : item.isMriMain;
+            return `<tr>
+              <td class="font-mono">${idx + 1}</td>
+              <td style="font-weight:800; color:${isPoleRow ? "#6d28d9" : "#1d4ed8"};">${escapeHtml(item.meterScope)}</td>
+              <td>${escapeHtml(item.circle)}</td>
+              <td style="font-weight:700;">${escapeHtml(item.division)}</td>
+              <td class="font-mono"><a href="javascript:void(0)" onclick="openConsumer360ByAccount('${escapeHtml(item.accountNo)}', event)" style="color:#1d4ed8; font-weight:700; text-decoration:underline;">${escapeHtml(item.accountNo)}</a></td>
+              <td class="font-mono">${escapeHtml(item.tariff)}</td>
+              <td style="text-align:left; font-weight:600;">${escapeHtml(item.consumerName)}</td>
+              <td style="text-align:left;">${escapeHtml(item.address)}</td>
+              <td class="font-mono">${item.load}</td>
+              <td class="font-mono">${escapeHtml(item.visitDate)}</td>
+              <td class="font-mono" style="font-weight:700; color:${isPoleRow ? "#6d28d9" : "#1d4ed8"};">${escapeHtml(mtrComboSingle)}</td>
+              <td style="text-align:left; font-weight:800; color:#dc2626;">${escapeHtml(remSingle)}</td>
+              <td class="font-mono" style="font-weight:800; color:${mriSingle === "True" ? "#15803d" : "#dc2626"};">${mriSingle}</td>
+            </tr>`;
+          }
           return `<tr>
             <td class="font-mono">${idx + 1}</td>
             <td>${escapeHtml(item.circle)}</td>
@@ -7391,7 +7543,7 @@
             <td class="font-mono" style="font-weight:800; color:${item.isMriPole === "True" ? "#15803d" : "#64748b"};">${item.isMriPole}</td>
           </tr>`;
         }).join("") + extraNoticeRej)
-        : '<tr><td colspan="15" style="padding:20px;">No records found in this category.</td></tr>';
+        : `<tr><td colspan="${colSpanRej}" style="padding:20px;">No records found in this category.</td></tr>`;
     }
 
     function toggleRemarkCardFilter(key) {
@@ -7401,17 +7553,32 @@
 
     function downloadRejectionAfterMriExcel() {
       var list = cachedMriRejectionRows || [];
-      var aoa = [[
-        "Sr. No.", "Circle", "Division", "Account No", "ST/LMV", "Consumer Name", "Address",
-        "Load In kW", "Visit Date", "Site Meter Number/Make/MF", "Site Remark (Main)",
-        "Is MRI Available (Main)", "Site Pole Meter Number/Make/MF", "Site Remark (Pole)", "Is MRI Available (Pole)"
-      ]];
+      var isSingleMainPoleCol = (currentRejectionSubMode !== "main_pole_site_remark");
+      var aoa = isSingleMainPoleCol
+        ? [[
+            "Sr. No.", "Meter Scope", "Circle", "Division", "Account No", "ST/LMV", "Consumer Name", "Address",
+            "Load In kW", "Visit Date", "Site Meter Number/Make/MF", "Site Remark / Exception", "Is MRI Available"
+          ]]
+        : [[
+            "Sr. No.", "Circle", "Division", "Account No", "ST/LMV", "Consumer Name", "Address",
+            "Load In kW", "Visit Date", "Site Meter Number/Make/MF", "Site Remark (Main)",
+            "Is MRI Available (Main)", "Site Pole Meter Number/Make/MF", "Site Remark (Pole)", "Is MRI Available (Pole)"
+          ]];
       list.forEach(function(item, i) {
-        aoa.push([
-          i + 1, item.circle, item.division, item.accountNo, item.tariff, item.consumerName, item.address,
-          item.load, item.visitDate, item.mainMtrCombo, item.siteRemarkMain,
-          item.isMriMain, item.poleMtrCombo, item.siteRemarkPole, item.isMriPole
-        ]);
+        if (isSingleMainPoleCol) {
+          var isPoleRow = (item.meterScope === "Pole Meter");
+          aoa.push([
+            i + 1, item.meterScope, item.circle, item.division, item.accountNo, item.tariff, item.consumerName, item.address,
+            item.load, item.visitDate, isPoleRow ? item.poleMtrCombo : item.mainMtrCombo,
+            isPoleRow ? item.siteRemarkPole : item.siteRemarkMain, isPoleRow ? item.isMriPole : item.isMriMain
+          ]);
+        } else {
+          aoa.push([
+            i + 1, item.circle, item.division, item.accountNo, item.tariff, item.consumerName, item.address,
+            item.load, item.visitDate, item.mainMtrCombo, item.siteRemarkMain,
+            item.isMriMain, item.poleMtrCombo, item.siteRemarkPole, item.isMriPole
+          ]);
+        }
       });
       var baseName = currentRejectionSubMode === "non_mri_main" ? "Non MRI Main Meter Exceptions List" : (currentRejectionSubMode === "non_mri_pole" ? "Non MRI Pole Meter Exceptions List" : (currentRejectionSubMode === "total_exception" ? "Total Exception And Rejection Consumers List" : "Rejection After MRI Consumers List"));
       exportAoaToUniversalExcel(aoa, baseName, "Consumers_List", "991B1B");
@@ -7461,7 +7628,26 @@
       var doc = new jsPDFObj("l", "pt", "a3");
       var usableWidth = doc.internal.pageSize.getWidth() - 28;
 
+      var isSingleMainPolePdf = (currentRejectionSubMode !== "main_pole_site_remark");
       var body = rawList.map(function(item, i) {
+        if (isSingleMainPolePdf) {
+          var isPoleRow = (item.meterScope === "Pole Meter");
+          return [
+            i + 1,
+            item.meterScope,
+            item.circle,
+            item.division,
+            item.accountNo,
+            item.tariff,
+            compactShortText(item.consumerName, 34),
+            compactShortText(item.address, 44),
+            item.load,
+            item.visitDate,
+            isPoleRow ? item.poleMtrCombo : item.mainMtrCombo,
+            isPoleRow ? item.siteRemarkPole : item.siteRemarkMain,
+            isPoleRow ? item.isMriPole : item.isMriMain
+          ];
+        }
         return [
           i + 1,
           item.circle,
@@ -7481,12 +7667,53 @@
         ];
       });
 
+      var pdfHead = isSingleMainPolePdf
+        ? [[
+            "Sr.", "Meter Scope", "Circle", "Division", "Account No", "ST/LMV", "Consumer Name", "Address",
+            "Load (kW)", "Visit Date", "Site Mtr No/Make/MF", "Site Remark / Exception", "MRI Avail"
+          ]]
+        : [[
+            "Sr.", "Circle", "Division", "Account No", "ST/LMV", "Consumer Name", "Address",
+            "Load (kW)", "Visit Date", "Site Mtr No/Make/MF", "Site Remark (Main)",
+            "MRI (Main)", "Pole Mtr No/Make/MF", "Site Remark (Pole)", "MRI (Pole)"
+          ]];
+
+      var pdfColStyles = isSingleMainPolePdf
+        ? {
+            0: { cellWidth: 32 },
+            1: { cellWidth: 68 },
+            2: { cellWidth: 80 },
+            3: { cellWidth: 88 },
+            4: { cellWidth: 78 },
+            5: { cellWidth: 50 },
+            6: { cellWidth: 145, halign: "left" },
+            7: { cellWidth: 185, halign: "left" },
+            8: { cellWidth: 50 },
+            9: { cellWidth: 68 },
+            10: { cellWidth: 118 },
+            11: { cellWidth: 148, halign: "left" },
+            12: { cellWidth: 52 }
+          }
+        : {
+            0: { cellWidth: 30 },
+            1: { cellWidth: 74 },
+            2: { cellWidth: 82 },
+            3: { cellWidth: 72 },
+            4: { cellWidth: 46 },
+            5: { cellWidth: 120, halign: "left" },
+            6: { cellWidth: 150, halign: "left" },
+            7: { cellWidth: 48 },
+            8: { cellWidth: 62 },
+            9: { cellWidth: 96 },
+            10: { cellWidth: 105, halign: "left" },
+            11: { cellWidth: 46 },
+            12: { cellWidth: 96 },
+            13: { cellWidth: 95, halign: "left" },
+            14: { cellWidth: 40 }
+          };
+
       doc.autoTable({
-        head: [[
-          "Sr.", "Circle", "Division", "Account No", "ST/LMV", "Consumer Name", "Address",
-          "Load (kW)", "Visit Date", "Site Mtr No/Make/MF", "Site Remark (Main)",
-          "MRI (Main)", "Pole Mtr No/Make/MF", "Site Remark (Pole)", "MRI (Pole)"
-        ]],
+        head: pdfHead,
         body: body,
         startY: 64,
         margin: { top: 64, bottom: 30, left: 14, right: 14 },
@@ -7514,23 +7741,7 @@
         alternateRowStyles: {
           fillColor: [248, 250, 252]
         },
-        columnStyles: {
-          0: { cellWidth: 30 },
-          1: { cellWidth: 74 },
-          2: { cellWidth: 82 },
-          3: { cellWidth: 72 },
-          4: { cellWidth: 46 },
-          5: { cellWidth: 120, halign: "left" },
-          6: { cellWidth: 150, halign: "left" },
-          7: { cellWidth: 48 },
-          8: { cellWidth: 62 },
-          9: { cellWidth: 96 },
-          10: { cellWidth: 105, halign: "left" },
-          11: { cellWidth: 46 },
-          12: { cellWidth: 96 },
-          13: { cellWidth: 95, halign: "left" },
-          14: { cellWidth: 40 }
-        }
+        columnStyles: pdfColStyles
       });
 
       applyUniversalDvvnlPdfHeaderFooter(doc, baseName, rawList.length, rawList.map(function(x) { return x._raw || {}; }));
@@ -8205,7 +8416,7 @@
       try { savedSignData = localStorage.getItem("new_portal_auth_sign") || ""; } catch (e) {}
 
       var letterMeta = {
-        letterNo: "SCL/AGRA/2026-2027/" + (suffixVal ? suffixVal : "______"),
+        letterNo: (PORTAL_UNIVERSAL_CONFIG.letterPrefix || "SCL/AGRA/2026-2027/") + (suffixVal ? suffixVal : "______"),
         dateStr: customDateVal,
         signatureDataUrl: savedSignData
       };
@@ -8215,11 +8426,18 @@
       if (!allSourceRows || allSourceRows.length === 0) return;
 
       // Check Circle Filter Selection: All Circles -> Zone Letter (Chief Engineer + Circle-wise columns); 1-2 Circles -> Separate A4 Portrait Letter per Circle
+      var lockedDivLetter = "";
+      try { lockedDivLetter = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").toUpperCase().trim(); } catch (e) {}
+
       var allCircleInputs = document.querySelectorAll('#panel-circle input:not([id$="-all"])');
-      var isAllCirclesSelected = (selectedCircles.length === 0 || (allCircleInputs.length > 0 && selectedCircles.length >= allCircleInputs.length));
+      var isAllCirclesSelected = !lockedDivLetter && (selectedCircles.length === 0 || (allCircleInputs.length > 0 && selectedCircles.length >= allCircleInputs.length));
 
       var letterJobs = [];
-      if (isAllCirclesSelected) {
+      if (lockedDivLetter) {
+        var firstRowU = (allSourceRows[0] && allSourceRows[0]._raw && allSourceRows[0]._raw._uMap) ? allSourceRows[0]._raw._uMap : ((allSourceRows[0] && allSourceRows[0]._raw) || {});
+        var lockCircleCode = String(firstRowU["CIRCLE"] || "EDC-MAINPURI").toUpperCase().trim();
+        letterJobs.push({ mode: "CIRCLE", circleCode: lockCircleCode, rows: allSourceRows, forcedDiv: toProperCase(lockedDivLetter) });
+      } else if (isAllCirclesSelected) {
         letterJobs.push({ mode: "ZONE", circleCode: "FIROZABAD_ZONE", rows: allSourceRows });
       } else {
         var circleBuckets = {};
@@ -8240,8 +8458,8 @@
         var isMriRej = (currentRejectionSubMode === "all");
 
         var letterCtx = resolveLetterCircleContext(sourceRows, job.circleCode, job.mode === "ZONE");
-        var divisions = letterCtx.activeDivs;
-        var divName = letterCtx.fileScopePrefix;
+        var divisions = job.forcedDiv ? [job.forcedDiv] : letterCtx.activeDivs;
+        var divName = job.forcedDiv || letterCtx.fileScopePrefix;
         var dateStr = letterMeta.dateStr;
 
         var loadCategoryStr = selectedGroups.length === 1
@@ -8459,14 +8677,16 @@
             var putGrandColFirst = isZoneModePdf && showGrandColInThisPart;
 
             if (!isFirstPart) {
-              // Part 2 को हमेशा नए पेज पर शुरू करें ताकि पेज 1 के अंत में अधूरा हेडर न कटे
-              doc.addPage();
-              curY = 26;
+              curY = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : curY) + 12;
+              if (curY > pageHeight - 230) {
+                doc.addPage();
+                curY = 26;
+              }
               doc.setFont("times", "bold");
-              doc.setFontSize(8.8);
+              doc.setFontSize(8.2);
               doc.setTextColor(30, 58, 138);
               doc.text("Summary Continued (Part " + (chunkIdx + 1) + " of " + entityChunks.length + "):", marginSide, curY);
-              curY += 10;
+              curY += 8;
             }
 
             var totalDivSpan = chunkDivs.length * (binsPerDiv + 1);
@@ -8571,13 +8791,14 @@
             });
             tableBodyPdf.push([{ content: "Total", colSpan: 2, styles: { halign: "center", fontStyle: "bold", fillColor: [242, 220, 219], fontSize: 7.5 } }].concat(gCells));
 
-            // 🟢 Strict A4 Portrait Width Math (Zero Horizontal Overflow)
+            // 🟢 Strict A4 Portrait Width Math (Includes prevTotSpan — Zero Overflow)
             var customColStyles = {};
-            var exTypeColW = (chunkDivs.length === 1) ? 70 : 46;
-            var remarkColW = (chunkDivs.length === 1) ? 260 : ((chunkDivs.length === 2) ? 190 : 128);
-            var grandColW = showGrandColInThisPart ? 32 : 0;
-            var remWidthForDivs = tableAvailWidth - exTypeColW - remarkColW - grandColW;
-            var subColWidth = Math.floor(remWidthForDivs / totalDivSpan);
+            var exTypeColW = (chunkDivs.length === 1) ? 62 : 40;
+            var remarkColW = (chunkDivs.length === 1) ? 210 : ((prevTotSpan > 0) ? 105 : ((chunkDivs.length === 2) ? 162 : 114));
+            var grandColW = showGrandColInThisPart ? 34 : 0;
+            var prevTotColW = prevTotSpan > 0 ? 36 : 0;
+            var remWidthForDivs = tableAvailWidth - exTypeColW - remarkColW - grandColW - (prevTotSpan * prevTotColW);
+            var subColWidth = Number((remWidthForDivs / totalDivSpan).toFixed(2));
             var stepPerDiv = binsPerDiv + 1;
 
             customColStyles[0] = { cellWidth: exTypeColW, halign: "center", fontStyle: "bold" };
@@ -8585,6 +8806,9 @@
 
             var colCursor = 2;
             if (putGrandColFirst) customColStyles[colCursor++] = { cellWidth: grandColW, halign: "center", fontStyle: "bold", fillColor: [254, 215, 170] };
+            for (var pIdxC = 0; pIdxC < prevTotSpan; pIdxC++) {
+              customColStyles[colCursor++] = { cellWidth: prevTotColW, halign: "center", fontStyle: "bold", fillColor: [183, 222, 232] };
+            }
             for (var c = 0; c < totalDivSpan; c++) {
               if ((c + 1) % stepPerDiv === 0) customColStyles[colCursor++] = { cellWidth: subColWidth, halign: "center", fontStyle: "bold", fillColor: [183, 222, 232] };
               else customColStyles[colCursor++] = { cellWidth: subColWidth, halign: "center" };
@@ -8985,8 +9209,317 @@
       }
       ws["!views"] = [{ state: "frozen", ySplit: 4, xSplit: 0, activeCell: "A5" }];
 
+      // List sheet mein ab banner/title rows nahi honge — Row 1 par Headers aur Row 2 se Consumers Data
+      var wsList = XLSX.utils.aoa_to_sheet([headers].concat(
+        rows.slice(1).map(function(rArr) {
+          return rArr.map(function(cellVal) {
+            if (cellVal && typeof cellVal === "object" && cellVal.f) return cellVal;
+            return cellVal;
+          });
+        })
+      ));
+      var listRange = XLSX.utils.decode_range(wsList["!ref"]);
+      var listCols = [];
+      for (var lC = listRange.s.c; lC <= listRange.e.c; ++lC) {
+        var mLen = 9;
+        for (var lR = 0; lR <= listRange.e.r; ++lR) {
+          var lCell = wsList[XLSX.utils.encode_cell({ r: lR, c: lC })];
+          if (lCell && lCell.v !== undefined && lCell.v !== null) {
+            mLen = Math.max(mLen, String(lCell.v).length);
+          }
+        }
+        listCols.push({ wch: Math.min(Math.max(mLen + 2, 10), 34) });
+      }
+      listCols[0] = { wch: 7 };
+      wsList["!cols"] = listCols;
+      wsList["!autofilter"] = { ref: wsList["!ref"] };
+      wsList["!views"] = [{ state: "frozen", ySplit: 1, xSplit: 0, activeCell: "A2" }];
+      wsList["!rows"] = [{ hpt: 22 }].concat(list.map(function() { return { hpt: 19 }; }));
+
+      for (var lRR = listRange.s.r; lRR <= listRange.e.r; ++lRR) {
+        for (var lCC = listRange.s.c; lCC <= listRange.e.c; ++lCC) {
+          var lAddr = XLSX.utils.encode_cell({ r: lRR, c: lCC });
+          if (!wsList[lAddr]) wsList[lAddr] = { t: "s", v: "" };
+          var isListHead = (lRR === 0);
+          if (!(wsList[lAddr].t === "n" && wsList[lAddr].f)) {
+            wsList[lAddr].t = "s";
+            wsList[lAddr].z = "@";
+          }
+          wsList[lAddr].s = {
+            fill: isListHead ? { fgColor: { rgb: "0B3C5D" } } : { fgColor: { rgb: (lRR % 2 === 0) ? "F8FAFC" : "FFFFFF" } },
+            font: { name: "Calibri", sz: isListHead ? 9.5 : 9, bold: isListHead, color: { rgb: isListHead ? "FFFFFF" : "0F172A" } },
+            alignment: { horizontal: "center", vertical: "center" },
+            border: {
+              top: { style: "thin", color: { rgb: "CBD5E1" } },
+              bottom: { style: "thin", color: { rgb: "CBD5E1" } },
+              left: { style: "thin", color: { rgb: "CBD5E1" } },
+              right: { style: "thin", color: { rgb: "CBD5E1" } }
+            }
+          };
+        }
+      }
+
+      var dataStartRow = 2;
+      var dataEndRow = dataStartRow + list.length - 1;
+
+      var divSetUnb = new Set();
+      var statusSetUnb = new Set();
+      list.forEach(function(it) {
+        if (it.div && it.div !== "-") divSetUnb.add(it.div);
+        if (it.derivedStatus && it.derivedStatus !== "-") statusSetUnb.add(it.derivedStatus);
+      });
+      var sortedDivsUnb = Array.from(divSetUnb).sort();
+      var sortedStatusesUnb = Array.from(statusSetUnb).sort();
+
+      // PDF MIS Summary jaisa Dynamic Excel Summary (List sheet ke exact columns se COUNTIFS)
+      var rDiv = "'List'!$B$" + dataStartRow + ":$B$" + dataEndRow;
+      var rCt  = "'List'!$E$" + dataStartRow + ":$E$" + dataEndRow;
+      var rLg  = "'List'!$J$" + dataStartRow + ":$J$" + dataEndRow;
+      var rSt  = "'List'!$P$" + dataStartRow + ":$P$" + dataEndRow;
+      var rRem = "'List'!$R$" + dataStartRow + ":$R$" + dataEndRow;
+
+      var colLetterFromIdx = function(idx) {
+        var s = "";
+        while (idx >= 0) {
+          s = String.fromCharCode((idx % 26) + 65) + s;
+          idx = Math.floor(idx / 26) - 1;
+        }
+        return s;
+      };
+
+      var sumAoa = [
+        ["SAI COMPUTERS LTD.  |  DAKSHINANCHAL VIDYUT VITRAN NIGAM LIMITED (DVVNL)"],
+        [meta.fullTitle.toUpperCase() + " — MIS SUMMARY"],
+        [],
+        [
+          "Billable / Status & Remark", "Total Count",
+          ">=5KW <10KW", "", "",
+          ">=10KW <50KW", "", "",
+          ">=50KW Above", "", ""
+        ],
+        [
+          "", "",
+          "Govt", "Non-Govt", "Total",
+          "Govt", "Non-Govt", "Total",
+          "Govt", "Non-Govt", "Total"
+        ]
+      ];
+
+      var rowMetaList = []; // { r, type, div, status, remark, startR, endR, rows }
+      var rCur = 6; // 1-based Excel row (after 5 header rows)
+
+      var pushFormulaRow = function(label, metaObj) {
+        sumAoa.push([label, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        rowMetaList.push(Object.assign({ r: rCur }, metaObj));
+        rCur++;
+      };
+
+      var billableStatusOrder = ["Data Upload In Process", "Data Sent For Billing", "Field Exception", "Reject By Billing System"];
+
+      sortedDivsUnb.forEach(function(dv) {
+        var divStartR = rCur;
+        pushFormulaRow(dv, { type: "DIV_HEADER" });
+
+        // Billable statuses under this division
+        var divBillStatuses = new Set();
+        var divStatusRemarks = {};
+        list.forEach(function(it) {
+          if (it.div !== dv || it.isNotBill) return;
+          var st = it.derivedStatus || "Other";
+          divBillStatuses.add(st);
+          if (!divStatusRemarks[st]) divStatusRemarks[st] = new Set();
+          if (st === "Field Exception" || st === "Reject By Billing System") {
+            divStatusRemarks[st].add(it.breakdownRemark || st);
+          }
+        });
+
+        var orderedSt = billableStatusOrder.filter(function(s) { return divBillStatuses.has(s); }).concat(
+          Array.from(divBillStatuses).filter(function(s) { return billableStatusOrder.indexOf(s) === -1; }).sort()
+        );
+
+        var stTotalRows = [];
+        orderedSt.forEach(function(st) {
+          var stRow = rCur;
+          pushFormulaRow("  " + st, { type: "STATUS", div: dv, status: st });
+          stTotalRows.push(stRow);
+
+          var rems = Array.from(divStatusRemarks[st] || []).sort();
+          rems.forEach(function(rk) {
+            pushFormulaRow("      " + rk, { type: "REMARK", div: dv, status: st, remark: rk });
+          });
+        });
+
+        var billSubR = rCur;
+        pushFormulaRow("  Billable Unbilled Subtotal (" + dv + ")", { type: "SUB_SUM", rows: stTotalRows });
+
+        // Not-Billable remarks under this division
+        var nbRems = new Set();
+        list.forEach(function(it) {
+          if (it.div === dv && it.isNotBill) nbRems.add(it.breakdownRemark || "TDC");
+        });
+        var nbStartR = rCur;
+        var nbRows = [];
+        Array.from(nbRems).sort().forEach(function(rk) {
+          nbRows.push(rCur);
+          pushFormulaRow("  [Not-Billable] " + rk, { type: "NB_REMARK", div: dv, remark: rk });
+        });
+        var nbSubR = nbRows.length > 0 ? rCur : null;
+        if (nbRows.length > 0) {
+          pushFormulaRow("  Not-Billable Subtotal (" + dv + ")", { type: "SUB_SUM", rows: nbRows });
+        }
+
+        var divTotR = rCur;
+        pushFormulaRow(dv + " Total", { type: "DIV_SUM", billRow: billSubR, nbRow: nbSubR, startR: divStartR });
+        rowMetaList.push({ r: divTotR, _divTotRef: true });
+      });
+
+      var isDivLockedSummary = isCurrentSessionDivLocked();
+      var grandRow = null;
+      if (!isDivLockedSummary) {
+        grandRow = rCur;
+        pushFormulaRow("Grand Total (All Divisions)", { type: "GRAND_SUM" });
+      }
+
+      var wsSummary = XLSX.utils.aoa_to_sheet(sumAoa);
+      wsSummary["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } },
+        { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
+        { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
+        { s: { r: 3, c: 2 }, e: { r: 3, c: 4 } },
+        { s: { r: 3, c: 5 }, e: { r: 3, c: 7 } },
+        { s: { r: 3, c: 8 }, e: { r: 3, c: 10 } }
+      ];
+      wsSummary["!cols"] = [
+        { wch: 44 }, { wch: 13 },
+        { wch: 10 }, { wch: 11 }, { wch: 11 },
+        { wch: 10 }, { wch: 11 }, { wch: 11 },
+        { wch: 10 }, { wch: 11 }, { wch: 11 }
+      ];
+      wsSummary["!views"] = [{ state: "frozen", ySplit: 5, xSplit: 1, activeCell: "B6" }];
+
+      // Direct accurate MIS counts (no Excel formula dependency so 0 never shows)
+      var makeBkt = function() {
+        return { g5: 0, ng5: 0, g10: 0, ng10: 0, g50: 0, ng50: 0 };
+      };
+      var addToBkt = function(bkt, it) {
+        var kw = parseFloat(it.load) || 0;
+        var isG = !!it.isGovt;
+        if (kw >= 50) { if (isG) bkt.g50++; else bkt.ng50++; }
+        else if (kw >= 10) { if (isG) bkt.g10++; else bkt.ng10++; }
+        else { if (isG) bkt.g5++; else bkt.ng5++; }
+      };
+      var sumBkts = function(listBkts) {
+        var out = makeBkt();
+        listBkts.forEach(function(b) {
+          out.g5 += b.g5; out.ng5 += b.ng5;
+          out.g10 += b.g10; out.ng10 += b.ng10;
+          out.g50 += b.g50; out.ng50 += b.ng50;
+        });
+        return out;
+      };
+      var writeBktToRow = function(rNum, bkt) {
+        var t5  = bkt.g5 + bkt.ng5;
+        var t10 = bkt.g10 + bkt.ng10;
+        var t50 = bkt.g50 + bkt.ng50;
+        var tot = t5 + t10 + t50;
+        wsSummary["B" + rNum] = { t: "n", v: tot, z: "#,##0" };
+        wsSummary["C" + rNum] = { t: "n", v: bkt.g5, z: "#,##0" };
+        wsSummary["D" + rNum] = { t: "n", v: bkt.ng5, z: "#,##0" };
+        wsSummary["E" + rNum] = { t: "n", v: t5, z: "#,##0" };
+        wsSummary["F" + rNum] = { t: "n", v: bkt.g10, z: "#,##0" };
+        wsSummary["G" + rNum] = { t: "n", v: bkt.ng10, z: "#,##0" };
+        wsSummary["H" + rNum] = { t: "n", v: t10, z: "#,##0" };
+        wsSummary["I" + rNum] = { t: "n", v: bkt.g50, z: "#,##0" };
+        wsSummary["J" + rNum] = { t: "n", v: bkt.ng50, z: "#,##0" };
+        wsSummary["K" + rNum] = { t: "n", v: t50, z: "#,##0" };
+      };
+
+      var allDivTotals = [];
+      rowMetaList.forEach(function(m) {
+        if (!m || !m.type) return;
+        var r = m.r;
+        var dv = m.div;
+
+        if (m.type === "STATUS") {
+          var bkt = makeBkt();
+          list.forEach(function(it) {
+            if (it.div === dv && !it.isNotBill && (it.derivedStatus || "Other") === m.status) addToBkt(bkt, it);
+          });
+          writeBktToRow(r, bkt);
+        } else if (m.type === "REMARK") {
+          var bktR = makeBkt();
+          list.forEach(function(it) {
+            if (it.div === dv && !it.isNotBill && (it.derivedStatus || "Other") === m.status && (it.breakdownRemark || it.derivedStatus) === m.remark) addToBkt(bktR, it);
+          });
+          writeBktToRow(r, bktR);
+        } else if (m.type === "NB_REMARK") {
+          var bktNb = makeBkt();
+          list.forEach(function(it) {
+            if (it.div === dv && it.isNotBill && (it.breakdownRemark || "TDC") === m.remark) addToBkt(bktNb, it);
+          });
+          writeBktToRow(r, bktNb);
+        } else if (m.type === "SUB_SUM") {
+          var subBkts = (m.rows || []).map(function(sr) {
+            var g = function(col) { return (wsSummary[col + sr] && typeof wsSummary[col + sr].v === "number") ? wsSummary[col + sr].v : 0; };
+            return { g5: g("C"), ng5: g("D"), g10: g("F"), ng10: g("G"), g50: g("I"), ng50: g("J") };
+          });
+          writeBktToRow(r, sumBkts(subBkts));
+        } else if (m.type === "DIV_SUM") {
+          var gSub = function(rowNum, col) { return (rowNum && wsSummary[col + rowNum] && typeof wsSummary[col + rowNum].v === "number") ? wsSummary[col + rowNum].v : 0; };
+          var divBkt = {
+            g5:  gSub(m.billRow, "C") + gSub(m.nbRow, "C"),
+            ng5: gSub(m.billRow, "D") + gSub(m.nbRow, "D"),
+            g10: gSub(m.billRow, "F") + gSub(m.nbRow, "F"),
+            ng10:gSub(m.billRow, "G") + gSub(m.nbRow, "G"),
+            g50: gSub(m.billRow, "I") + gSub(m.nbRow, "I"),
+            ng50:gSub(m.billRow, "J") + gSub(m.nbRow, "J")
+          };
+          writeBktToRow(r, divBkt);
+          allDivTotals.push(divBkt);
+        } else if (m.type === "GRAND_SUM" && grandRow !== null) {
+          writeBktToRow(r, sumBkts(allDivTotals));
+        }
+      });
+
+      var sRange = XLSX.utils.decode_range(wsSummary["!ref"]);
+      var typeByRow = {};
+      rowMetaList.forEach(function(m) { if (m && m.type) typeByRow[m.r - 1] = m.type; });
+
+      for (var sR = sRange.s.r; sR <= sRange.e.r; sR++) {
+        for (var sC = sRange.s.c; sC <= sRange.e.c; sC++) {
+          var sAddr = XLSX.utils.encode_cell({ r: sR, c: sC });
+          if (!wsSummary[sAddr]) wsSummary[sAddr] = { t: "s", v: "" };
+          var rType = typeByRow[sR] || "";
+          var bg = "FFFFFF", fg = "0F172A", bold = false, sz = 9;
+          if (sR === 0) { bg = "0F172A"; fg = "FFFFFF"; bold = true; sz = 11.5; }
+          else if (sR === 1) { bg = "E2E8F0"; fg = "0F172A"; bold = true; sz = 9.5; }
+          else if (sR === 3 || sR === 4) {
+            bg = sC >= 8 ? "581C87" : (sC >= 5 ? "14532D" : (sC >= 2 ? "1E3A8A" : "0F172A"));
+            fg = "FFFFFF"; bold = true; sz = 9;
+          } else if (rType === "DIV_HEADER") { bg = "DBEAFE"; fg = "1E3A8A"; bold = true; sz = 9.5; }
+          else if (rType === "STATUS") { bg = "F1F5F9"; fg = "0F172A"; bold = true; sz = 9; }
+          else if (rType === "SUB_SUM") { bg = "ECFDF5"; fg = "065F46"; bold = true; sz = 9; }
+          else if (rType === "DIV_SUM") { bg = "FEF08A"; fg = "0F172A"; bold = true; sz = 9.5; }
+          else if (rType === "GRAND_SUM") { bg = "FDE047"; fg = "0F172A"; bold = true; sz = 10; }
+
+          wsSummary[sAddr].s = {
+            fill: { fgColor: { rgb: bg } },
+            font: { name: "Calibri", sz: sz, bold: bold, color: { rgb: fg } },
+            alignment: { horizontal: (sR <= 1 || sC !== 0) ? "center" : "left", vertical: "center" },
+            border: {
+              top: { style: "thin", color: { rgb: "94A3B8" } },
+              bottom: { style: "thin", color: { rgb: "94A3B8" } },
+              left: { style: "thin", color: { rgb: "94A3B8" } },
+              right: { style: "thin", color: { rgb: "94A3B8" } }
+            }
+          };
+        }
+      }
+
       var wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Unbilled_Master");
+      XLSX.utils.book_append_sheet(wb, wsList, "List");
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Summary");
       XLSX.writeFile(wb, meta.safeFileName + ".xlsx");
     }
 
@@ -9711,6 +10244,10 @@
     }
 
     function downloadStandardTableExcel() {
+      if (!clientRenderedRows || clientRenderedRows.length === 0) {
+        alert("No data available to export in Excel!");
+        return;
+      }
       var visCols = activeTableHeadersList.filter(function(h) { return !hiddenColumnsSet.has(String(h).toUpperCase().trim()) && !String(h).startsWith("_"); });
       var aoa = [["Sr. No."].concat(visCols.map(toProperCase))];
       (clientRenderedRows || []).forEach(function(row, idx) {
@@ -9874,7 +10411,9 @@
         av.style.background = isOp ? "#1d4ed8" : "#ea580c";
       }
       if (tt) {
-        tt.innerText = isOp ? "User" : "Admin";
+        var lDiv = "";
+        try { lDiv = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").trim(); } catch (e) {}
+        tt.innerText = isOp ? (lDiv ? toProperCase(lDiv) : "User") : "Admin";
       }
       renderSavedExternalAppsSidebar();
 
@@ -9887,6 +10426,20 @@
         "triggerMonthlyRolloverProcess",
         "openExternalAppsManager"
       ];
+      var isDivLockedRole = isCurrentSessionDivLocked();
+      var toolsLabelEl = document.getElementById("sidebar-tools-section-label");
+      if (toolsLabelEl) {
+        toolsLabelEl.style.display = (isOp || isDivLockedRole) ? "none" : "block";
+      }
+      var extLabelEl = document.getElementById("sidebar-ext-apps-label");
+      var extListEl = document.getElementById("sidebar-external-apps-list");
+      var manageAppsBtn = document.getElementById("btn-manage-web-apps");
+      if (extLabelEl) extLabelEl.style.display = isDivLockedRole ? "none" : "block";
+      if (extListEl) extListEl.style.display = isDivLockedRole ? "none" : "block";
+      if (manageAppsBtn) manageAppsBtn.style.display = (isOp || isDivLockedRole) ? "none" : "flex";
+      if (isDivLockedRole) {
+        adminOnlyOnclicks.push("openVisitReportView", "openDataMatcherModal", "openPendencyFinderModal");
+      }
       document.querySelectorAll(".left-sidebar .nav-menu-item").forEach(function(btn) {
         var oc = btn.getAttribute("onclick") || "";
         var isRestricted = adminOnlyOnclicks.some(function(fn) { return oc.indexOf(fn) !== -1; });
@@ -9914,30 +10467,116 @@
     }
 
     async function checkLogin() {
-      var pass = (document.getElementById("loginPass").value || "").trim();
+      var passInput = document.getElementById("loginPass");
+      var pass = (passInput && passInput.value ? passInput.value : "").trim();
       var err = document.getElementById("loginError");
       var ov = document.getElementById("loginOverlay");
+      var loginBtn = ov ? ov.querySelector("button.btn-orange-search") : null;
+      var origBtnHtml = loginBtn ? loginBtn.innerHTML : "";
+
+      if (err) err.innerText = "";
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Verifying...</span>';
+      }
 
       var valid = false;
-      try {
-        var h = await sha256Hex(pass);
-        if (selectedLoginRoleType === "ADMIN" && h === "92e9549c00eb01958f1a8a3a7241a508532a6e3e376f2d8d22cf27b105a339f4") valid = true;
-        else if (selectedLoginRoleType === "OPERATOR" && h === "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3") valid = true;
-      } catch (e) {
-        if (err) err.innerText = "Secure login requires HTTPS / modern browser.";
-        return;
+      var backendChecked = false;
+      var fallbackLockedDiv = "";
+
+      // 1. Direct Instant Check (Admin, All-Division User, aur sabhi 10 Divisions)
+      var divPassMap = {
+        "eddi123": "EDD-I MAINPURI",
+        "eddii123": "EDD-II MAINPURI",
+        "eddiii123": "EDD-III MAINPURI",
+        "fzd123": "EDD-FIROZABAD",
+        "tundla123": "EDD-TUNDLA",
+        "skb123": "EDD-SHIKOHABAD",
+        "sirs123": "EDD-SHIRSAGANJ",
+        "jasrana123": "EDD-JASRANA",
+        "euddi123": "EUDD-I FIROZABAD",
+        "euddii123": "EUDD-II FIROZABAD"
+      };
+
+      if (selectedLoginRoleType === "ADMIN" && pass === "414150") {
+        valid = true;
+        backendChecked = true;
+      } else if (selectedLoginRoleType === "OPERATOR") {
+        if (pass === "123456") {
+          valid = true;
+          backendChecked = true;
+        } else if (divPassMap[pass]) {
+          valid = true;
+          backendChecked = true;
+          fallbackLockedDiv = divPassMap[pass];
+        }
+      }
+
+      // 2. Agar local match na ho to Backend (Code.gs) se verify karein
+      if (!backendChecked) {
+        try {
+          var res = await fetch(APPS_SCRIPT_WEBAPP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "verifyLogin", role: selectedLoginRoleType, password: pass })
+          });
+          var data = await res.json();
+          if (data && typeof data.valid === "boolean") {
+            valid = data.valid;
+            backendChecked = true;
+            if (data.allowedDivision) fallbackLockedDiv = String(data.allowedDivision).toUpperCase().trim();
+          }
+        } catch (e) {}
+      }
+
+      if (false) {
+        var divPassMap = {
+          "eddi123": "EDD-I MAINPURI",
+          "eddii123": "EDD-II MAINPURI",
+          "eddiii123": "EDD-III MAINPURI",
+          "fzd123": "EDD-FIROZABAD",
+          "tundla123": "EDD-TUNDLA",
+          "skb123": "EDD-SHIKOHABAD",
+          "sirs123": "EDD-SHIRSAGANJ",
+          "jasrana123": "EDD-JASRANA",
+          "euddi123": "EUDD-I FIROZABAD",
+          "euddii123": "EUDD-II FIROZABAD"
+        };
+        if (selectedLoginRoleType === "ADMIN" && pass === "414150") {
+          valid = true;
+        } else if (selectedLoginRoleType === "OPERATOR") {
+          if (pass === "123456") {
+            valid = true;
+          } else if (divPassMap[pass]) {
+            valid = true;
+            fallbackLockedDiv = divPassMap[pass];
+          }
+        }
       }
 
       if (valid) {
+        var lockedDiv = (typeof data !== "undefined" && data && data.allowedDivision)
+          ? String(data.allowedDivision).toUpperCase().trim()
+          : (fallbackLockedDiv || "");
         try {
           localStorage.setItem("NEW_PORTAL_AUTH", "true");
           localStorage.setItem("NEW_PORTAL_ROLE", selectedLoginRoleType);
+          localStorage.setItem("NEW_PORTAL_LOCKED_DIV", lockedDiv);
         } catch (e) {}
         applyUserRolePermissions(selectedLoginRoleType);
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = origBtnHtml;
+        }
         if (ov) ov.style.display = "none";
         resetPortalSessionDataForFreshLogin();
+        showToastMsg("Access granted. Loading latest server data...");
         loadCoreDatabasePacket(true, false);
       } else {
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = origBtnHtml;
+        }
         if (err) err.innerText = "Invalid " + (selectedLoginRoleType === "ADMIN" ? "Admin" : "User") + " Password!";
         document.getElementById("loginPass").value = "";
         document.getElementById("loginPass").focus();
@@ -9973,10 +10612,14 @@
           applyUserRolePermissions(savedRole);
           var ov = document.getElementById("loginOverlay");
           if (ov) ov.style.display = "none";
+        } else {
+          setTimeout(function() {
+            var pInp = document.getElementById("loginPass");
+            if (pInp) pInp.focus();
+          }, 120);
         }
       } catch (e) {}
     })();
-
     function resetPortalSessionDataForFreshLogin() {
       clearLiveSearchInput();
       cachedDatabase = [];
@@ -10028,6 +10671,7 @@
         try {
           localStorage.removeItem("NEW_PORTAL_AUTH");
           localStorage.removeItem("NEW_PORTAL_ROLE");
+          localStorage.removeItem("NEW_PORTAL_LOCKED_DIV");
         } catch (e) {}
         openLoginScreenManually();
       }
@@ -10087,10 +10731,13 @@
 
     function updateVoiceMuteIconUi() {
       var ic = document.getElementById("voice-mute-icon");
-      if (!ic) return;
+      var lbl = document.getElementById("voice-mute-menu-label");
       var muted = isVoiceAlertMuted();
-      ic.className = muted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
-      ic.style.color = muted ? "#dc2626" : "";
+      if (ic) {
+        ic.className = muted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+        ic.style.color = muted ? "#dc2626" : "";
+      }
+      if (lbl) lbl.innerText = muted ? "Unmute Voice Alert" : "Mute Voice Alert";
     }
 
     function toggleVoiceMuteMode() {
@@ -10112,12 +10759,12 @@
           window.speechSynthesis.cancel();
           var utter = new SpeechSynthesisUtterance(voiceMsg);
           var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-          var hindiVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf("hi") === 0; });
-          if (hindiVoice) {
-            utter.voice = hindiVoice;
-            utter.lang = hindiVoice.lang;
+          var enVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf("en") === 0; });
+          if (enVoice) {
+            utter.voice = enVoice;
+            utter.lang = enVoice.lang;
           } else {
-            utter.lang = "hi-IN";
+            utter.lang = "en-IN";
           }
           utter.rate = 1.0;
           utter.pitch = 1.05;
@@ -10163,9 +10810,12 @@
         return;
       }
 
+      var lockedDivSearch = "";
+      try { lockedDivSearch = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").toUpperCase().trim(); } catch (e) {}
       var matches = [];
       for (var i = 0; i < (cachedDatabase || []).length; i++) {
         var r = cachedDatabase[i];
+        if (lockedDivSearch && (!r._idx || r._idx.d !== lockedDivSearch)) continue;
         if (r._searchBlob && r._searchBlob.indexOf(q) !== -1) {
           matches.push(r);
           if (matches.length >= 30) break;
@@ -10217,10 +10867,14 @@
         if (hint) hint.innerText = "Type at least 2 characters to search...";
         return;
       }
+      var lockedDivQs = "";
+      try { lockedDivQs = String(localStorage.getItem("NEW_PORTAL_LOCKED_DIV") || "").toUpperCase().trim(); } catch (e) {}
       var res = [];
       for (var i = 0; i < (cachedDatabase || []).length; i++) {
-        if (cachedDatabase[i]._searchBlob && cachedDatabase[i]._searchBlob.indexOf(q) !== -1) {
-          res.push(cachedDatabase[i]);
+        var rQs = cachedDatabase[i];
+        if (lockedDivQs && (!rQs._idx || rQs._idx.d !== lockedDivQs)) continue;
+        if (rQs._searchBlob && rQs._searchBlob.indexOf(q) !== -1) {
+          res.push(rQs);
           if (res.length >= 25) break;
         }
       }
@@ -10418,7 +11072,7 @@
       var fBox = function(lbl, val, mono) {
         return `<div style="border-bottom:1px solid #f1f5f9; padding-bottom:4px;">
           <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">${escapeHtml(lbl)}</div>
-          <div class="${mono ? "font-mono" : ""}" style="font-size:12px; font-weight:700; color:#0f172a; cursor:pointer;" onclick="copyVal('${escapeHtml(String(val))}')" title="Click to copy">${escapeHtml(String(val))}</div>
+          <div class="${mono ? "font-mono" : ""}" style="font-size:12px; font-weight:700; color:#0f172a; cursor:pointer;" data-copy="${escapeHtml(String(val))}" onclick="copyVal(this.getAttribute('data-copy'))" title="Click to copy">${escapeHtml(String(val))}</div>
         </div>`;
       };
 
@@ -10677,7 +11331,7 @@
             </div>
           </div>
 
-          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px;">
+          <div style="display:${isCurrentSessionDivLocked() ? "none" : "block"}; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px;">
             <div style="font-size:11.5px; font-weight:800; color:#4338ca; border-bottom:1.5px solid #c7d2fe; padding-bottom:4px; margin-bottom:8px;">6. 3-Month MRI &amp; Remark History (Main)</div>
             <table class="data-grid">
               <thead>
@@ -11617,7 +12271,11 @@
       if (thead) {
         thead.innerHTML = "<tr>" + schema.headers.map(function(h) {
           var leftAlign = (h === "Consumer Name" || h === "Address" || h.includes("Remark"));
-          return '<th style="' + (leftAlign ? "text-align:left;" : "") + '">' + escapeHtml(h) + "</th>";
+          var extraW = "";
+          if (h === "Consumer Name") extraW = "min-width:140px; max-width:190px; white-space:normal;";
+          else if (h === "Address") extraW = "min-width:180px; max-width:230px; white-space:normal;";
+          else if (h.includes("Remark")) extraW = "min-width:120px; max-width:180px; white-space:normal;";
+          return '<th style="' + (leftAlign ? "text-align:left;" : "") + extraW + '">' + escapeHtml(h) + "</th>";
         }).join("") + "</tr>";
       }
 
@@ -11694,10 +12352,10 @@
             return '<td><span style="padding:2px 8px; border-radius:10px; font-size:10.5px; font-weight:800; background:' + (isDel ? "#dcfce7" : "#fee2e2") + '; color:' + (isDel ? "#15803d" : "#b91c1c") + ';">' + escapeHtml(val) + "</span></td>";
           }
           if (h === "Consumer Name") {
-            return '<td style="text-align:left; font-weight:600;">' + escapeHtml(val) + "</td>";
+            return '<td style="text-align:left; font-weight:600; min-width:140px; max-width:190px; white-space:normal; word-break:break-word; line-height:1.25;">' + escapeHtml(val) + "</td>";
           }
           if (h === "Address") {
-            return '<td style="text-align:left; max-width:240px; white-space:normal;">' + escapeHtml(val) + "</td>";
+            return '<td style="text-align:left; min-width:180px; max-width:230px; white-space:normal; word-break:break-word; line-height:1.25;">' + escapeHtml(val) + "</td>";
           }
           if (h.includes("Remark")) {
             return '<td style="text-align:left; color:#b91c1c; font-weight:600;">' + escapeHtml(val) + "</td>";
@@ -11785,8 +12443,8 @@
         if (h === "Division") return { w: 68, align: "center", bold: false };
         if (h === "Account ID") return { w: 64, align: "center", bold: true };
         if (h === "ST / LMV") return { w: 42, align: "center", bold: false };
-        if (h === "Consumer Name") return { w: 122, align: "left", bold: false };
-        if (h === "Address") return { w: schema.isSurvey ? 156 : 176, align: "left", bold: false };
+        if (h === "Consumer Name") return { w: 118, align: "left", bold: false };
+        if (h === "Address") return { w: 155, align: "left", bold: false };
         if (h === "Load (kW)") return { w: 38, align: "center", bold: false };
         if (h === "Billed Date" || h === "Bill Upload Date") return { w: 58, align: "center", bold: false };
         if (h === "Distribution Status") return { w: 58, align: "center", bold: true };
@@ -11895,13 +12553,22 @@
       activeAnalyticsMode = "billing_summary_ui";
       updateDynamicExtraButtons("billing_summary_ui");
 
+      var isDivLock = isCurrentSessionDivLocked();
+      var btnZ = document.getElementById("ui-bul-lvl-zone");
+      var btnC = document.getElementById("ui-bul-lvl-circle");
+      var btnD = document.getElementById("ui-bul-lvl-division");
+      if (btnZ) btnZ.style.display = isDivLock ? "none" : "inline-block";
+      if (btnC) btnC.style.display = isDivLock ? "none" : "inline-block";
+      if (btnD) btnD.style.display = "inline-block";
+
+      var startLvl = isDivLock ? "DIVISION" : (activeBulletinLevel || "ZONE");
       document.getElementById("active-report-title").innerText = "5 kW & Above Billing With Field Progressive Summary";
       document.getElementById("view-billing-summary-ui").style.display = "flex";
-      switchUiBillingSummaryLevel(activeBulletinLevel || "ZONE");
+      switchUiBillingSummaryLevel(startLvl);
     }
 
     function switchUiBillingSummaryLevel(lvl) {
-      activeBulletinLevel = lvl || "ZONE";
+      activeBulletinLevel = isCurrentSessionDivLocked() ? "DIVISION" : (lvl || "ZONE");
       ["ZONE", "CIRCLE", "DIVISION"].forEach(function(k) {
         var b = document.getElementById("ui-bul-lvl-" + k.toLowerCase());
         if (b) {
@@ -12586,7 +13253,7 @@
       var entityKeys = Object.keys(entityMap).sort();
       var pagesList = entityKeys.map(function(k) { return { key: k, ent: entityMap[k], ov: overrides[k] }; });
 
-      if (effectiveLevel === "DIVISION") {
+      if (effectiveLevel === "DIVISION" && !isCurrentSessionDivLocked()) {
         // सबसे पहले Circle Summary पेज (पहले नंबर पर), उसके बाद सभी Divisions के पेज
         var circleSummaryEntity = JSON.parse(JSON.stringify(grandEntity));
         var allCirChkTop = document.querySelectorAll('#panel-circle input[type="checkbox"]:not([id$="-all"])');
@@ -13035,7 +13702,7 @@
 
       var tbody = document.getElementById("pendency-preview-tbody");
       if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="15" style="padding:26px; color:#64748b; font-weight:600;">Upload one or more Excel/CSV account lists above and click "Process &amp; Preview" (Files with "Pole" in filename automatically fetch Pole Meter data)...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13" style="padding:26px; color:#64748b; font-weight:600;">Upload one or more Excel/CSV account lists above and click "Process &amp; Preview" (Files with "Pole" in filename automatically fetch Pole Meter data)...</td></tr>';
       }
 
       var actBar = document.getElementById("pendency-export-actions");
@@ -13271,7 +13938,7 @@
         if (tbody) {
           if (dataRows.length === 0) {
             var activeScope = getDynamicActiveScopeName(filteredPool);
-            tbody.innerHTML = '<tr><td colspan="15" style="padding:20px; color:#dc2626;">Uploaded file mein se koi bhi account selected filter (' + escapeHtml(activeScope) + ') se match nahi hua.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="13" style="padding:20px; color:#dc2626;">Uploaded file mein se koi bhi account selected filter (' + escapeHtml(activeScope) + ') se match nahi hua.</td></tr>';
           } else {
             tbody.innerHTML = dataRows.map(function(rowArr) {
               return "<tr>" + rowArr.map(function(cell, cIdx) {
@@ -14293,8 +14960,8 @@
           <td style="font-weight:700;">${escapeHtml(item.div)}</td>
           <td class="font-mono"><a href="javascript:void(0)" onclick="openConsumer360ByAccount('${escapeHtml(item.baseAcc)}', event)" style="color:#1d4ed8; font-weight:700; text-decoration:underline;">${escapeHtml(item.accId)}</a></td>
           <td class="font-mono">${escapeHtml(item.lmv)}</td>
-          <td style="text-align:left; font-weight:600;">${escapeHtml(item.name)}</td>
-          <td style="text-align:left; max-width:220px; white-space:normal;">${escapeHtml(item.addr)}</td>
+          <td style="text-align:left; font-weight:600; min-width:135px; max-width:185px; white-space:normal; word-break:break-word; line-height:1.25;">${escapeHtml(item.name)}</td>
+          <td style="text-align:left; min-width:170px; max-width:225px; white-space:normal; word-break:break-word; line-height:1.25;">${escapeHtml(item.addr)}</td>
           <td class="font-mono">${escapeHtml(item.lmMtrInfo)}</td>
           <td class="font-mono" style="font-weight:700; color:#0f172a;">${escapeHtml(item.siteMtrInfo)}</td>
           <td class="font-mono" style="font-weight:700;">${escapeHtml(item.visitDate)}</td>
@@ -14719,8 +15386,11 @@
           if (col.key === "isBillUp") {
             return `<td class="font-mono" style="font-weight:800; color:${isUp ? "#15803d" : "#dc2626"};">${escapeHtml(v)}</td>`;
           }
+          if (col.key === "conName") {
+            return `<td style="text-align:left; min-width:135px; max-width:185px; white-space:normal; word-break:break-word; line-height:1.25; font-weight:600;">${escapeHtml(v)}</td>`;
+          }
           if (col.key === "addr") {
-            return `<td style="text-align:left; max-width:210px; white-space:normal;">${escapeHtml(v)}</td>`;
+            return `<td style="text-align:left; min-width:170px; max-width:225px; white-space:normal; word-break:break-word; line-height:1.25;">${escapeHtml(v)}</td>`;
           }
           var cls = col.mono ? ' class="font-mono"' : "";
           var st = (col.left ? "text-align:left;" : "") + (col.bold ? "font-weight:700;" : "");
@@ -15244,7 +15914,6 @@
         gtLow = addMrPerfBucket(gtLow, lo);
         gtHigh = addMrPerfBucket(gtHigh, hi);
 
-        if (!item._sampleRow) item._sampleRow = r;
         summaryExportList.push({
           sr: idx + 1,
           mrName: item.mrLabel,
@@ -15418,10 +16087,10 @@
 
       var getEmpCodeEx = function(mrLabelStr, rObj) {
         var u = (rObj && rObj._uMap) ? rObj._uMap : {};
-        var sheetEmp = String(u["MR CODE"] || u["EMPLOYEE ID"] || u["EMP ID"] || "").trim();
+        var sheetEmp = getAliasVal(u, "mrCode", "");
         if (sheetEmp && sheetEmp !== "-") return sheetEmp.toUpperCase();
         var cleanUp = String(mrLabelStr || "").replace(/\(.*?\)/g, "").trim().toUpperCase();
-        return mrCodeMapExcel[cleanUp] || "-";
+        return (PORTAL_UNIVERSAL_CONFIG.defaultEmpCodes || {})[cleanUp] || "-";
       };
 
       var fmtDashEx = function(v) {
@@ -15641,10 +16310,10 @@
 
       var getEmpIdForMr = function(mrLabelStr, rObj) {
         var u = (rObj && rObj._uMap) ? rObj._uMap : {};
-        var sheetEmp = String(u["MR CODE"] || u["EMPLOYEE ID"] || u["EMP ID"] || "").trim();
+        var sheetEmp = getAliasVal(u, "mrCode", "");
         if (sheetEmp && sheetEmp !== "-") return sheetEmp.toUpperCase();
         var cleanUp = String(mrLabelStr || "").replace(/\(.*?\)/g, "").trim().toUpperCase();
-        return mrCodeMapFromImage[cleanUp] || "-";
+        return (PORTAL_UNIVERSAL_CONFIG.defaultEmpCodes || {})[cleanUp] || "-";
       };
 
       var meta = buildDynamicReportTitle("MR Performance Summary");
@@ -15830,7 +16499,9 @@
       var curRole = "ADMIN";
       try { curRole = localStorage.getItem("NEW_PORTAL_ROLE") || "ADMIN"; } catch (e) {}
 
-      if (curRole === "OPERATOR") {
+      if (isCurrentSessionDivLocked()) {
+        uniqueApps = [];
+      } else if (curRole === "OPERATOR") {
         uniqueApps = uniqueApps.filter(function(app) {
           var normName = String(app.name || "").toLowerCase().replace(/\s+/g, " ").trim();
           return normName.includes("daily data uploading") || normName === "daily data upload";
@@ -16134,16 +16805,53 @@
     }
 
     function updatePwaInstallButtonVisibility() {
-      var btn = document.getElementById("btn-pwa-install");
-      if (!btn) return;
+      var wrap = document.getElementById("menu-item-pwa-install");
+      if (!wrap) return;
       if (isRunningAsInstalledApp() || localStorage.getItem("SAI_PORTAL_INSTALLED") === "true") {
-        btn.style.display = "none";
+        wrap.style.display = "none";
       } else if (deferredPwaPrompt) {
-        btn.style.display = "inline-flex";
+        wrap.style.display = "block";
       }
     }
 
+    function generateSaiAppIconPng(size) {
+      var c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      var ctx = c.getContext("2d");
+
+      // White background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle border
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = Math.max(2, size * 0.015);
+      ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, size - ctx.lineWidth, size - ctx.lineWidth);
+
+      // Scale & center the exact PDF SAI logo
+      var scale = (size * 0.86) / 280;
+      var logoW = 280 * scale;
+      var logoH = 150 * scale;
+      var offX = (size - logoW) / 2;
+      var offY = (size - logoH) / 2;
+
+      var saiPng = getSaiLogoBase64();
+      if (saiPng) {
+        var img = new Image();
+        img.src = saiPng;
+        try { ctx.drawImage(img, offX, offY, logoW, logoH); } catch (e) {}
+      }
+      return c.toDataURL("image/png");
+    }
+
     function setupDynamicPwaSupport() {
+      try {
+        var icon512 = generateSaiAppIconPng(512);
+        var appleIc = document.getElementById("dynamic-apple-icon");
+        if (appleIc && icon512) appleIc.href = icon512;
+      } catch (e) {}
+
       updatePwaInstallButtonVisibility();
       if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
         navigator.serviceWorker.register("./sw.js", { scope: "./" })
@@ -16162,8 +16870,8 @@
     window.addEventListener("appinstalled", function() {
       deferredPwaPrompt = null;
       try { localStorage.setItem("SAI_PORTAL_INSTALLED", "true"); } catch (err) {}
-      var btn = document.getElementById("btn-pwa-install");
-      if (btn) btn.style.display = "none";
+      var wrap = document.getElementById("menu-item-pwa-install");
+      if (wrap) wrap.style.display = "none";
       showToastMsg("App successfully install ho gaya hai!");
     });
 

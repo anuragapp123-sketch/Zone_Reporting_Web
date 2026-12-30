@@ -1,21 +1,22 @@
 {
-  "name": "Sai Computers Ltd - DVVNL Portal",
+  "name": "Sai Computers Ltd. • DVVNL Unified Portal",
   "short_name": "Sai DVVNL",
+  "description": "Dakshinanchal Vidyut Vitran Nigam Limited Unified Monitoring & Analytics Portal",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#081833",
+  "background_color": "#ffffff",
   "theme_color": "#ea580c",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3103/3103446.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3103/3103446.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
